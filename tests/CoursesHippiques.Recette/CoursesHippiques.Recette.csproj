@@ -1,0 +1,19 @@
+﻿<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion><Configuration Condition="'$(Configuration)'==''">Debug</Configuration>
+    <OutputPath>bin\$(Configuration)\</OutputPath><DefineConstants>TRACE</DefineConstants>
+    <AssemblyName>CoursesHippiques.Recette</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" /><Reference Include="System.Core" />
+    <Reference Include="System.Data" /><Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Compile Include="Program.cs" />
+    <ProjectReference Include="..\..\src\CoursesHippiques.BO\CoursesHippiques.BO.csproj" />
+    <ProjectReference Include="..\..\src\CoursesHippiques.BLL\CoursesHippiques.BLL.csproj" />
+    <ProjectReference Include="..\..\src\CoursesHippiques.DAL\CoursesHippiques.DAL.csproj" />
+    <ProjectReference Include="..\..\src\CoursesHippiques.GUI\CoursesHippiques.GUI.csproj" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

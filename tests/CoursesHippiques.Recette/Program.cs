@@ -1,0 +1,295 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+using CoursesHippiques.BO;
+using CoursesHippiques.BLL;
+using CoursesHippiques.DAL;
+using CoursesHippiques.GUI;
+
+internal static class Program
+{
+    private const string Connexion = "Data Source=localhost;Initial Catalog=courses_hippiques;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connect Timeout=3";
+    private static readonly string Prefixe = "RECETTE_ADEM_" + Guid.NewGuid().ToString("N");
+    private static readonly List<string> Resultats = new List<string>();
+    private static int echecs;
+    private static string dossier;
+
+    private static void Verifier(bool condition) { if (!condition) throw new Exception("Résultat inattendu"); }
+    private static void Refus<T>(Action action) where T : Exception
+    {
+        try { action(); } catch (T) { return; }
+        throw new Exception("Refus attendu : " + typeof(T).Name);
+    }
+    private static void Cas(string nom, Action action)
+    {
+        try { action(); Resultats.Add("OK | " + nom); }
+        catch (Exception erreur) { echecs++; Resultats.Add("KO | " + nom + " | " + erreur.GetType().Name + " : " + erreur.Message); }
+        Console.WriteLine(Resultats[Resultats.Count - 1]);
+    }
+    private static object Sql(string texte, params object[] valeurs)
+    {
+        using (var connexion = new SqlConnection(Connexion))
+        using (var commande = new SqlCommand(texte, connexion))
+        {
+            for (int i = 0; i < valeurs.Length; i++) commande.Parameters.AddWithValue("@p" + i, valeurs[i]);
+            connexion.Open();
+            return commande.ExecuteScalar();
+        }
+    }
+    private static int Effectif(string table) { return (int)Sql("SELECT COUNT(*) FROM dbo." + table); }
+    private static int CreerPersonne(string table)
+    {
+        string complement = table == "entraineur" ? ",localisation_entraineur" : "";
+        string valeur = table == "entraineur" ? ",N'Chantilly'" : "";
+        return (int)Sql("INSERT dbo." + table + " (nom_" + table + ",prenom_" + table + ",date_nais_" + table +
+            ",civilite_" + table + complement + ") OUTPUT INSERTED.id_" + table + " VALUES(@p0,N'Léa','1985-05-12',N'Mme'" + valeur + ")", Prefixe);
+    }
+    private static Cheval Cheval(int proprietaire, int entraineur, string nom = null, string couleur = "Bai",
+        string specialite = "Galop", string sexe = "Femelle", DateTime? date = null, string pere = "Père d'Été", string mere = "Mère d'Hiver")
+    {
+        return new Cheval(0, nom ?? Prefixe + " d'Été", date ?? new DateTime(2022, 3, 14), couleur,
+            specialite, pere, mere, sexe, proprietaire, entraineur);
+    }
+    private static void Capture(Form fenetre, string fichier)
+    {
+        using (fenetre)
+        {
+            fenetre.Show(); Application.DoEvents();
+            using (var image = new Bitmap(fenetre.Width, fenetre.Height))
+            { fenetre.DrawToBitmap(image, new Rectangle(0, 0, image.Width, image.Height)); image.Save(Path.Combine(dossier, fichier)); }
+            fenetre.Close();
+        }
+    }
+
+    private static void Attendre(Func<bool> termine)
+    {
+        DateTime limite = DateTime.UtcNow.AddSeconds(15);
+        while (!termine() && DateTime.UtcNow < limite)
+        { Application.DoEvents(); System.Threading.Thread.Sleep(10); }
+        Verifier(termine());
+    }
+
+    private static T Champ<T>(Form fenetre, string nom) where T : class
+    {
+        return typeof(FrmCheval).GetField(nom, System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.NonPublic).GetValue(fenetre) as T;
+    }
+
+    private static int TesterInterface()
+    {
+        var services = new ServicesApplication(Connexion);
+        Cas("Interface : champs vides signalés sans connexion", () =>
+        {
+            using (var fenetre = new FrmConnexion(services))
+            {
+                fenetre.Show(); Application.DoEvents();
+                ((Button)fenetre.Controls.Find("btnConnexion", true).Single()).PerformClick();
+                Verifier(fenetre.Controls.Find("lblMessage", true).Single().Text.Contains("Renseigne"));
+                Verifier(services.Authentification.SessionCourante == null);
+                fenetre.Close();
+            }
+        });
+        Cas("Interface : connexion refusée et mot de passe effacé", () =>
+        {
+            using (var fenetre = new FrmConnexion(services))
+            {
+                fenetre.Show(); Application.DoEvents();
+                var secret = (TextBox)fenetre.Controls.Find("txtMotDePasse", true).Single();
+                var bouton = (Button)fenetre.Controls.Find("btnConnexion", true).Single();
+                fenetre.Controls.Find("txtIdentifiant", true).Single().Text = "admin";
+                secret.Text = "incorrect"; bouton.PerformClick();
+                Attendre(() => bouton.Enabled);
+                Verifier(secret.Text == "" && services.Authentification.SessionCourante == null);
+                Verifier(fenetre.Controls.Find("lblMessage", true).Single().Text.Contains("refusée"));
+                fenetre.Close();
+            }
+        });
+        Cas("Interface : connexion par bouton, accueil, fermeture et session détruite", () =>
+        {
+            using (var fenetre = new FrmConnexion(services))
+            using (var horloge = new System.Windows.Forms.Timer { Interval = 100 })
+            {
+                bool menuVu = false;
+                horloge.Tick += (s, e) =>
+                {
+                    var accueil = Application.OpenForms.Cast<Form>().OfType<FrmAccueil>().FirstOrDefault();
+                    if (accueil != null) { menuVu = true; accueil.Close(); }
+                };
+                fenetre.Show(); Application.DoEvents();
+                fenetre.Controls.Find("txtIdentifiant", true).Single().Text = "gestionnaire1";
+                fenetre.Controls.Find("txtMotDePasse", true).Single().Text = "PpeDemo2026!";
+                var bouton = (Button)fenetre.Controls.Find("btnConnexion", true).Single();
+                horloge.Start(); bouton.PerformClick();
+                Attendre(() => menuVu && bouton.Enabled);
+                horloge.Stop();
+                Verifier(fenetre.Visible && services.Authentification.SessionCourante == null);
+                fenetre.Close();
+            }
+        });
+        Cas("Interface : références chargées, sélections obligatoires et annulation sans insertion", () =>
+        {
+            services.Authentification.Authentifier("gestionnaire1", "PpeDemo2026!");
+            int avant = Effectif("cheval");
+            using (var fenetre = new FrmCheval(services))
+            {
+                fenetre.Show(); Application.DoEvents();
+                var proprietaires = Champ<ComboBox>(fenetre, "proprietaire");
+                var entraineurs = Champ<ComboBox>(fenetre, "entraineur");
+                Verifier(proprietaires.Items.Count == Effectif("proprietaire") && entraineurs.Items.Count == Effectif("entraineur"));
+                Verifier(proprietaires.SelectedIndex == -1 && entraineurs.SelectedIndex == -1);
+                Champ<TextBox>(fenetre, "nom").Text = "ANNULATION_RECETTE";
+                Champ<Button>(fenetre, "annuler").PerformClick(); fenetre.Close();
+            }
+            Verifier(Effectif("cheval") == avant);
+            services.Authentification.Deconnecter();
+        });
+        string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles interface réussis.";
+        Console.WriteLine(synthese);
+        File.WriteAllLines(Path.Combine(dossier, "resultats-interface.txt"), Resultats.Concat(new[] { synthese }));
+        return echecs == 0 ? 0 : 1;
+    }
+
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        dossier = args.Length > 0 ? args[0] : Path.Combine(Environment.CurrentDirectory, "work", "recette-adem");
+        Directory.CreateDirectory(dossier);
+        if (args.Contains("--interface")) return TesterInterface();
+        string[] tables = { "proprietaire", "entraineur", "jockey", "cheval", "course", "engagement", "utilisateur" };
+        int[] avant = tables.Select(Effectif).ToArray();
+        var services = new ServicesApplication(Connexion);
+        int proprietaire = 0, proprietaireBis = 0, entraineur = 0, libre = 0, chevalId = 0;
+        try
+        {
+            proprietaire = CreerPersonne("proprietaire");
+            proprietaireBis = CreerPersonne("proprietaire");
+            entraineur = CreerPersonne("entraineur");
+            libre = CreerPersonne("entraineur");
+            string hachage = (string)Sql("SELECT mot_de_passe FROM dbo.utilisateur WHERE identifiant=N'gestionnaire1'");
+            Sql("INSERT dbo.utilisateur(identifiant,mot_de_passe,role_utilisateur) VALUES(@p0,@p1,N'gestionnaire')", Prefixe, hachage);
+
+            Cas("Lecture sans session refusée", () => Refus<AccesRefuseException>(() => services.Fiches.ListerChevaux()));
+            Cas("Ajout sans session refusé", () => Refus<AccesRefuseException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur))));
+            Cas("Suppression sans session refusée", () => Refus<AccesRefuseException>(() => services.Fiches.SupprimerEntraineur(libre)));
+            Cas("Identifiant vide refusé", () => Verifier(services.Authentification.Authentifier(" ", "x") == null));
+            Cas("Identifiant trop long refusé", () => Verifier(services.Authentification.Authentifier(new string('a', 81), "x") == null));
+            Cas("Compte absent refusé", () => Verifier(services.Authentification.Authentifier(Prefixe + "absent", "x") == null));
+            Cas("Injection SQL refusée", () => Verifier(services.Authentification.Authentifier("admin' OR 1=1--", "x") == null));
+            Cas("Mauvais mot de passe refusé", () => Verifier(services.Authentification.Authentifier("admin", "incorrect") == null));
+            Cas("Compte inactif refusé", () => Verifier(services.Authentification.Authentifier("ancien_user", "PpeDemo2026!") == null));
+            Cas("Connexion gestionnaire", () => Verifier(services.Authentification.Authentifier(" gestionnaire1 ", "PpeDemo2026!").Role == "gestionnaire"));
+            Cas("DAO utilisateur : compte trouvé et actif", () =>
+            {
+                var dao = new UtilisateurDAO(new FabriqueConnexion(Connexion));
+                Verifier(dao.RechercherParIdentifiant("gestionnaire1").CompteActif);
+            });
+            Cas("DAO utilisateur : inconnu retourne null", () => Verifier(new UtilisateurDAO(new FabriqueConnexion(Connexion)).RechercherParIdentifiant(Prefixe + "inconnu") == null));
+            Cas("Liste des propriétaires et homonymes distincts", () =>
+            {
+                var personnes = services.Fiches.ListerProprietaires();
+                Verifier(personnes.Count == avant[0] + 2 && personnes.Any(p => p.Id == proprietaire) && personnes.Any(p => p.Id == proprietaireBis));
+            });
+            Cas("Listes chevaux et entraîneurs", () => Verifier(services.Fiches.ListerChevaux().Count == avant[3] && services.Fiches.ListerEntraineurs().Count == avant[1] + 2));
+            Cas("Ajout valide : apostrophes, accents et identité SQL", () =>
+            { chevalId = services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur)); Verifier(chevalId > 0); });
+            Cas("Persistance de tous les champs et normalisation Galop/Plat", () =>
+            {
+                var relu = services.Fiches.ListerChevaux().Single(c => c.Id == chevalId);
+                Verifier(relu.Nom == Prefixe + " d'Été" && relu.NomPere == "Père d'Été" && relu.NomMere == "Mère d'Hiver"
+                    && relu.IdProprietaire == proprietaire && relu.IdEntraineur == entraineur && relu.Specialite == "Plat"
+                    && relu.Sexe == "Femelle" && relu.DateNaissance == new DateTime(2022,3,14));
+            });
+            Cas("Nom vide refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, " "))));
+            Cas("Nom à 81 caractères refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, new string('a', 81)))));
+            Cas("Couleur à 21 caractères refusée", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, couleur: new string('a',21)))));
+            Cas("Père absent refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, pere: ""))));
+            Cas("Mère absente refusée", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, mere: ""))));
+            Cas("Naissance future refusée", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, date: DateTime.Today.AddDays(1)))));
+            Cas("Spécialité invalide refusée", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, specialite:"Inconnue"))));
+            Cas("Sexe invalide refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, sexe:"Inconnu"))));
+            Cas("Propriétaire absent refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(0, entraineur))));
+            Cas("Propriétaire inexistant refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(int.MaxValue, entraineur))));
+            Cas("Entraîneur inexistant refusé", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire, int.MaxValue))));
+            Cas("Fiche nulle refusée", () => Refus<RegleMetierException>(() => services.Fiches.AjouterCheval(null)));
+            Cas("Les saisies invalides n'insèrent aucune ligne", () => Verifier(Effectif("cheval") == avant[3] + 1));
+            Cas("Entraîneur lié protégé par BLL", () => Refus<RegleMetierException>(() => services.Fiches.SupprimerEntraineur(entraineur)));
+            Cas("Entraîneur lié protégé par FK SQL", () => Refus<SqlException>(() => Sql("DELETE dbo.entraineur WHERE id_entraineur=@p0", entraineur)));
+            Cas("Suppression d'un entraîneur libre", () => { services.Fiches.SupprimerEntraineur(libre); Verifier((int)Sql("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@p0", libre) == 0); });
+            Cas("Suppression répétée signalée", () => Refus<RegleMetierException>(() => services.Fiches.SupprimerEntraineur(libre)));
+            Cas("Code de suppression invalide refusé", () => Refus<RegleMetierException>(() => services.Fiches.SupprimerEntraineur(0)));
+            Cas("Connexion consultant", () => Verifier(services.Authentification.Authentifier("consultant1","PpeDemo2026!").Role == "consultant"));
+            Cas("Consultant : lecture autorisée", () => Verifier(services.Fiches.ListerProprietaires().Count > 0));
+            Cas("Consultant : ajout interdit même par BLL", () => Refus<AccesRefuseException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire,entraineur))));
+            Cas("Consultant : suppression interdite même par BLL", () => Refus<AccesRefuseException>(() => services.Fiches.SupprimerEntraineur(libre)));
+            Cas("Déconnexion bloque une ancienne référence de service", () => { services.Authentification.Deconnecter(); Refus<AccesRefuseException>(() => services.Fiches.ListerEntraineurs()); });
+            Cas("Connexion administrateur avec collation sans casse ni accent", () => Verifier(services.Authentification.Authentifier("ÁDMIN","PpeDemo2026!").Role == "administrateur"));
+            Cas("Administrateur : écriture autorisée", () => services.Authentification.ExigerAcces(true));
+            Cas("Échec de connexion détruit la session précédente", () =>
+            { Verifier(services.Authentification.Authentifier("admin","incorrect") == null && services.Authentification.SessionCourante == null); });
+            Cas("Désactivation en cours de session prise en compte", () =>
+            {
+                Verifier(services.Authentification.Authentifier(Prefixe,"PpeDemo2026!") != null);
+                Sql("UPDATE dbo.utilisateur SET compte_actif=0 WHERE identifiant=@p0", Prefixe);
+                Refus<AccesRefuseException>(() => services.Fiches.ListerChevaux());
+                Verifier(services.Authentification.SessionCourante == null);
+            });
+            Cas("Rôle inconnu refusé", () =>
+            {
+                Sql("UPDATE dbo.utilisateur SET compte_actif=1,role_utilisateur=N'inconnu' WHERE identifiant=@p0", Prefixe);
+                Verifier(services.Authentification.Authentifier(Prefixe,"PpeDemo2026!") == null);
+            });
+            Cas("Hachage mal formé refusé", () =>
+            {
+                Sql("UPDATE dbo.utilisateur SET role_utilisateur=N'gestionnaire',mot_de_passe=N'invalide' WHERE identifiant=@p0", Prefixe);
+                Verifier(services.Authentification.Authentifier(Prefixe,"PpeDemo2026!") == null);
+            });
+            Cas("Panne SQL traduite en erreur applicative", () =>
+            {
+                var indisponible = new ServicesApplication(Connexion.Replace("courses_hippiques", "absence_" + Guid.NewGuid().ToString("N")));
+                Refus<DonneesIndisponiblesException>(() => indisponible.Authentification.Authentifier("admin","x"));
+            });
+            Cas("Paramètres cryptographiques invalides refusés", () =>
+            {
+                Verifier(!VerificateurMotDePasse.Verifier("x", hachage.Replace("600000", "2147483647")));
+                Verifier(!VerificateurMotDePasse.Verifier("x", "pbkdf2-sha256$600000$??$??"));
+                Verifier(!VerificateurMotDePasse.Verifier(null,hachage));
+            });
+            Cas("Captures des écrans et masque de mot de passe", () =>
+            {
+                using (var fenetre = new FrmConnexion(services))
+                {
+                    var secret = fenetre.Controls.Find("txtMotDePasse", true).Single() as TextBox;
+                    Verifier(secret != null && secret.UseSystemPasswordChar);
+                }
+                Capture(new FrmConnexion(services), "connexion.png");
+                Verifier(services.Authentification.Authentifier("gestionnaire1","PpeDemo2026!") != null);
+                Capture(new FrmCheval(services), "ajout-cheval.png");
+                Capture(new FrmAccueil(services), "accueil.png");
+                Verifier(services.Authentification.SessionCourante == null);
+            });
+        }
+        catch (Exception erreur) { Cas("Préparation de la campagne", () => { throw erreur; }); }
+        finally
+        {
+            // Seulement les fiches créées par cette exécution ; aucun RESET de la base.
+            Sql("DELETE dbo.cheval WHERE LEFT(nom_cheval,LEN(@p0))=@p0", Prefixe);
+            Sql("DELETE dbo.entraineur WHERE nom_entraineur=@p0", Prefixe);
+            Sql("DELETE dbo.proprietaire WHERE nom_proprietaire=@p0", Prefixe);
+            Sql("DELETE dbo.utilisateur WHERE identifiant=@p0", Prefixe);
+            services.Authentification.Deconnecter();
+        }
+        Cas("Nettoyage : effectifs initiaux conservés dans les 7 tables", () =>
+        { for (int i = 0; i < tables.Length; i++) Verifier(Effectif(tables[i]) == avant[i]); });
+        string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles réussis ; " + echecs + " échec(s).";
+        Console.WriteLine(synthese);
+        File.WriteAllLines(Path.Combine(dossier,"resultats.txt"), Resultats.Concat(new[] { synthese }));
+        return echecs == 0 ? 0 : 1;
+    }
+}

@@ -1,15 +1,11 @@
-# Base SQL Server
+﻿# Base SQL Server
 
-Les deux scripts sont extraits sans modification des annexes A et B du dossier de spécifications techniques du groupe 4. Ils sont préparés, mais n'ont pas été exécutés lors de la création de ce socle.
+Les scripts sont issus des annexes A et B du dossier technique du groupe 4. Ils ont été exécutés sur la base locale neuve `courses_hippiques` le 9 décembre 2026.
 
-1. Choisir une instance SQL Server 2019 ou ultérieure et un environnement dédié au projet.
-2. Vérifier qu'aucune base existante nommée `courses_hippiques` ne contient de données à préserver.
-3. Dans SSMS, exécuter `01_Creation_courses_hippiques.sql`, puis `02_Jeu_essai_courses_hippiques.sql`.
+Sur un autre poste : se connecter à une instance SQL Server 2019 minimum, choisir un environnement de développement dédié, puis exécuter `01_Creation_courses_hippiques.sql` et `02_Jeu_essai_courses_hippiques.sql` dans cet ordre. La création refuse une base contenant déjà des tables ; le chargement exige des tables neuves. Ne pas supprimer une base existante pour contourner ces protections.
 
-La création refuse les tables déjà présentes. Le jeu d'essai exige des tables neuves et n'est pas rejouable sur un jeu déjà chargé. Ne pas supprimer une base existante pour contourner ces contrôles.
+Effectifs initiaux : 5 propriétaires, 4 entraîneurs, 6 jockeys, 12 chevaux, 6 courses, 23 engagements et 4 comptes.
 
-Volumes attendus : 5 propriétaires, 4 entraîneurs, 6 jockeys, 12 chevaux, 6 courses, 23 engagements et 4 comptes.
+Configuration de l'application : `src/CoursesHippiques.GUI/App.config`. La connexion fournie utilise `localhost` et l'identité Windows du processus. Chaque poste doit disposer des droits SQL nécessaires sur sa base. Ne pas versionner de secret de déploiement.
 
-Les comptes fictifs sont `admin`, `gestionnaire1`, `consultant1` et `ancien_user` (inactif). Le mot de passe de démonstration fourni est `PpeDemo2026!` ; la base stocke des hachages PBKDF2, pas ce texte en clair.
-
-L'instance n'est pas encore choisie et la connexion de `App.config` est volontairement vide. L'application ne tente actuellement aucun accès SQL.
+Les comptes admin, gestionnaire1 et consultant1 sont actifs ; ancien_user est inactif. Le secret fictif de démonstration est indiqué dans le README principal. Les données SQL contiennent uniquement des hachages PBKDF2.

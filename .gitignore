@@ -23,3 +23,6 @@ packages/
 # Système
 Thumbs.db
 .DS_Store
+
+# Resultats locaux de recette et captures
+work/

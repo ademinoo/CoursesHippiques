@@ -1,0 +1,11 @@
+﻿# Vérifications du lot Adem
+
+La campagne principale est un programme de recette C# ciblant .NET Framework 4.8, sans paquet de test à télécharger. Elle appelle les véritables services BLL et DAO sur SQL Server local. Elle exige le jeu fourni ; elle ne crée pas ni ne réinitialise la base.
+
+Lancer `scripts/Test-Adem.ps1` à la racine. Puis lancer le même exécutable avec le deuxième argument `--interface` pour tester les boutons de connexion et le chargement des sélections. Ces quatre tests peuvent brièvement afficher les fenêtres. Le résultat est non nul en cas d'échec.
+
+Les fiches temporaires portent un préfixe aléatoire `RECETTE_ADEM_`. Le nettoyage en `finally` vise uniquement ce préfixe. Si le processus est interrompu brutalement, des fiches temporaires peuvent subsister ; les examiner avant toute suppression manuelle. Aucune table n'est vidée et les identifiants générés ne sont pas remis à zéro.
+
+Couverture principale : authentification et refus, compte inactif, injection SQL, lecture DAO, persistance de tous les champs d'un cheval, apostrophes/accents, limites, références, suppression autorisée/refusée, contrainte FK, droits du consultant, déconnexion, invalidation de session, erreur SQL et captures des écrans.
+
+Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplace pas la recette croisée des fonctions d'Enzo et Axel ni la validation finale par l'équipe.
