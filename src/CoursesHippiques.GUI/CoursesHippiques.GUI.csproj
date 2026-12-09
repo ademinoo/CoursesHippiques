@@ -34,7 +34,7 @@
     <Compile Include="FrmConnexion.cs"><SubType>Form</SubType></Compile>
     <Compile Include="FrmConnexion.Designer.cs"><DependentUpon>FrmConnexion.cs</DependentUpon></Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-  <Compile Include="ErreursInterface.cs" /><Compile Include="FrmAccueil.cs" /><Compile Include="FrmCheval.cs" /></ItemGroup>
+  <Compile Include="ErreursInterface.cs" /><Compile Include="FrmAccueil.cs" /><Compile Include="FrmCheval.cs" /><Compile Include="ThemeFranceGalop.cs" /></ItemGroup>
   <ItemGroup>    <ProjectReference Include="..\CoursesHippiques.BO\CoursesHippiques.BO.csproj"><Project>{7E58E27A-38CB-5BE8-9676-D21BF9C69686}</Project><Name>CoursesHippiques.BO</Name></ProjectReference>
     <ProjectReference Include="..\CoursesHippiques.BLL\CoursesHippiques.BLL.csproj"><Project>{0200E539-D538-5B88-8D0B-C20D8F68B55D}</Project><Name>CoursesHippiques.BLL</Name></ProjectReference></ItemGroup>
   <ItemGroup><None Include="App.config" /></ItemGroup>

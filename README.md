@@ -18,6 +18,10 @@ Consultant : lecture seule. Gestionnaire et administrateur : ajout de cheval et 
 
 Comptes fictifs du jeu : `gestionnaire1`, `admin`, `consultant1`. Mot de passe de démonstration : `PpeDemo2026!`. `ancien_user` est inactif et doit être refusé.
 
+## Maquette
+
+Les écrans reprennent les exports Figma du groupe : barre marine, navigation latérale, vue liste/fiche, carte de connexion et dialogues. Références et adaptations : `design/README.md`. Les fichiers PNG de référence sont versionnés dans `design/reference/`. Utiliser F5 pour actualiser les listes.
+
 ## Utilisation
 
 Après connexion, le menu présente les chevaux et les entraîneurs. « Ajouter un cheval » ouvre la saisie complète ; choisir explicitement spécialité, sexe, propriétaire et entraîneur, puis enregistrer. L'identifiant est généré par SQL Server et la grille est relue après succès. « Annuler » ferme la saisie sans écriture.
@@ -41,7 +45,7 @@ Les projets sont au format .NET Framework classique : chaque nouveau fichier doi
 
 Exécuter `scripts/Test-Adem.ps1` sur une base de développement chargée. Les tests créent leurs propres fiches temporaires et les nettoient, sans réinitialiser ni supprimer les données de référence. Ils vérifient la base, les règles, les droits et capturent les fenêtres dans `work/recette-adem/`.
 
-Pour les quatre parcours d'interface additionnels, après compilation du projet de recette :
+Pour les six parcours d'interface additionnels, après compilation du projet de recette :
 
 ```powershell
 & .\tests\CoursesHippiques.Recette\bin\Debug\CoursesHippiques.Recette.exe .\work\recette-adem --interface

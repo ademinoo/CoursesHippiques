@@ -5,7 +5,7 @@ using CoursesHippiques.BLL;
 
 namespace CoursesHippiques.GUI
 {
-    public partial class FrmConnexion : Form
+    public partial class FrmConnexion : FrmFranceGalop
     {
         private readonly ServicesApplication services;
         private bool connexionEnCours;
@@ -31,6 +31,7 @@ namespace CoursesHippiques.GUI
             try
             {
                 var session = await Task.Run(() => services.Authentification.Authentifier(identifiant, secret));
+                secret = null;
                 txtMotDePasse.Clear();
                 if (session == null) { lblMessage.Text = "Connexion refusée. Vérifie tes informations."; return; }
                 lblMessage.Text = "";

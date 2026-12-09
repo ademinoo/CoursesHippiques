@@ -148,6 +148,41 @@ internal static class Program
             Verifier(Effectif("cheval") == avant);
             services.Authentification.Deconnecter();
         });
+        Cas("Maquette : fiche entraîneur, chevaux liés et double clic vers la fiche cheval", () =>
+        {
+            services.Authentification.Authentifier("gestionnaire1","PpeDemo2026!");
+            using(var fenetre = new FrmAccueil(services))
+            {
+                fenetre.Show(); Application.DoEvents();
+                var type=typeof(FrmAccueil);
+                var flags=System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                ((Button)type.GetField("navEntraineurs",flags).GetValue(fenetre)).PerformClick();
+                var grille=(DataGridView)type.GetField("grilleEntraineurs",flags).GetValue(fenetre);
+                foreach(DataGridViewRow ligne in grille.Rows)
+                    if(((Entraineur)ligne.DataBoundItem).Id==1) grille.CurrentCell=ligne.Cells[0];
+                var lies=(DataGridView)type.GetField("grilleChevauxEntraines",flags).GetValue(fenetre);
+                Verifier(lies.Rows.Count==4);
+                int attendu=((Cheval)lies.Rows[0].DataBoundItem).Id;
+                type.GetMethod("OuvrirCheval",flags).Invoke(fenetre,new object[] {lies,new DataGridViewCellEventArgs(0,0)});
+                var chevaux=(DataGridView)type.GetField("grilleChevaux",flags).GetValue(fenetre);
+                Verifier(((Cheval)chevaux.CurrentRow.DataBoundItem).Id==attendu);
+                fenetre.Close();
+            }
+        });
+        Cas("Maquette : confirmation avec annulation par défaut", () =>
+        {
+            var type=typeof(FrmAccueil).Assembly.GetType("CoursesHippiques.GUI.DialogueFranceGalop");
+            using(var dialogue=(Form)Activator.CreateInstance(type,System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic,null,new object[] {"Supprimer l'entraîneur","Supprimer la fiche ? Cette action est définitive.",true,false},null))
+            {
+                dialogue.Show(); Application.DoEvents();
+                var annuler=dialogue.AcceptButton as Button;
+                Verifier(annuler!=null && annuler.Text=="Annuler" && dialogue.CancelButton==annuler);
+                using(var image=new Bitmap(dialogue.Width,dialogue.Height))
+                { dialogue.DrawToBitmap(image,new Rectangle(0,0,image.Width,image.Height)); image.Save(Path.Combine(dossier,"confirmation.png")); }
+                annuler.PerformClick(); Verifier(dialogue.DialogResult==DialogResult.Cancel); dialogue.Close();
+            }
+        });
         string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles interface réussis.";
         Console.WriteLine(synthese);
         File.WriteAllLines(Path.Combine(dossier, "resultats-interface.txt"), Resultats.Concat(new[] { synthese }));
@@ -161,6 +196,24 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         dossier = args.Length > 0 ? args[0] : Path.Combine(Environment.CurrentDirectory, "work", "recette-adem");
         Directory.CreateDirectory(dossier);
+        if(args.Contains("--captures"))
+        {
+            var application=new ServicesApplication(Connexion);
+            Capture(new FrmConnexion(application),"connexion.png");
+            application.Authentification.Authentifier("gestionnaire1","PpeDemo2026!");
+            Capture(new FrmCheval(application),"ajout-cheval.png");
+            var fenetre=new FrmAccueil(application);
+            fenetre.Show(); Application.DoEvents();
+            using(var image=new Bitmap(fenetre.Width,fenetre.Height))
+            { fenetre.DrawToBitmap(image,new Rectangle(0,0,image.Width,image.Height)); image.Save(Path.Combine(dossier,"accueil.png")); }
+            var navigation=(Button)typeof(FrmAccueil).GetField("navEntraineurs",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(fenetre);
+            navigation.PerformClick(); Application.DoEvents();
+            using(var image=new Bitmap(fenetre.Width,fenetre.Height))
+            { fenetre.DrawToBitmap(image,new Rectangle(0,0,image.Width,image.Height)); image.Save(Path.Combine(dossier,"entraineurs.png")); }
+            fenetre.Close(); fenetre.Dispose();
+            Console.WriteLine("Captures des quatre ecrans enregistrees.");
+            return 0;
+        }
         if (args.Contains("--interface")) return TesterInterface();
         string[] tables = { "proprietaire", "entraineur", "jockey", "cheval", "course", "engagement", "utilisateur" };
         int[] avant = tables.Select(Effectif).ToArray();

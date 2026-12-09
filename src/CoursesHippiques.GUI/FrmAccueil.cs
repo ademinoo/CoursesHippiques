@@ -1,116 +1,224 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using CoursesHippiques.BLL;
 using CoursesHippiques.BO;
 
 namespace CoursesHippiques.GUI
 {
-    public sealed class FrmAccueil : Form
+    public sealed class FrmAccueil : FrmFranceGalop
     {
         private readonly ServicesApplication services;
-        private readonly DataGridView grilleChevaux = Grille();
-        private readonly DataGridView grilleEntraineurs = Grille();
+        private readonly DataGridView grilleChevaux = ThemeFranceGalop.Grille();
+        private readonly DataGridView grilleEntraineurs = ThemeFranceGalop.Grille();
+        private readonly DataGridView grilleChevauxEntraines = ThemeFranceGalop.Grille();
+        private readonly Panel contenu = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+        private readonly Panel fiche = new Panel { Size = new Size(452,430), BackColor = Color.White };
+        private readonly PanneauBordure cadreListe = new PanneauBordure();
+        private readonly Panel separation = new Panel { Width = 1, BackColor = ThemeFranceGalop.Bordure };
+        private readonly Label titre, titreListe, compteur, selection, titreFiche, titreChevaux, indication;
+        private readonly Label statut, compte;
+        private readonly Dictionary<string,TextBox> champs = new Dictionary<string,TextBox>();
+        private readonly List<Control> lignes = new List<Control>();
+        private readonly BoutonFranceGalop navChevaux, navEntraineurs;
+        private readonly Button ajouter, modifier, supprimer;
+        private readonly bool gestion;
+        private bool vueChevaux = true;
+        private List<Cheval> chevaux = new List<Cheval>();
+        private List<Entraineur> entraineurs = new List<Entraineur>();
 
         public FrmAccueil(ServicesApplication services)
         {
             this.services = services;
-            Text = "Gestion des courses hippiques";
-            Font = new Font("Segoe UI", 10F);
-            ClientSize = new Size(1100, 650);
-            MinimumSize = new Size(850, 500);
-            StartPosition = FormStartPosition.CenterParent;
+            Titrer("Chevaux"); ClientSize = new Size(1280,640); MinimumSize = new Size(1100,640);
             var session = services.Authentification.SessionCourante;
-            var bandeau = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 65, Padding = new Padding(12), WrapContents = false };
-            bandeau.Controls.Add(new Label { Text = session.Identifiant + " · " + session.Role,
-                Width = 420, Height = 35, TextAlign = ContentAlignment.MiddleLeft });
-            var quitter = new Button { Text = "Se déconnecter", Width = 160, Height = 35 };
-            quitter.Click += (s, e) => { services.Authentification.Deconnecter(); Close(); };
-            bandeau.Controls.Add(quitter);
-            var onglets = new TabControl { Dock = DockStyle.Fill };
-            var chevaux = new TabPage("Chevaux");
-            var entraineurs = new TabPage("Entraîneurs");
-            onglets.TabPages.AddRange(new[] { chevaux, entraineurs });
-            bool gestion = session.Role == "gestionnaire" || session.Role == "administrateur";
-            var actionsChevaux = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(8) };
-            var ajouter = new Button { Text = "Ajouter un cheval", Width = 180, Height = 36, Enabled = gestion };
-            ajouter.Click += AjouterCheval;
-            var actualiser = new Button { Text = "Actualiser", Width = 130, Height = 36 };
-            actualiser.Click += (s, e) => Actualiser();
-            actionsChevaux.Controls.AddRange(new Control[] { ajouter, actualiser });
-            chevaux.Controls.Add(grilleChevaux); chevaux.Controls.Add(actionsChevaux);
-            var actionsEntraineurs = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(8) };
-            var supprimer = new Button { Text = "Supprimer l'entraîneur", Width = 220, Height = 36, Enabled = gestion };
-            supprimer.Click += SupprimerEntraineur;
-            var relire = new Button { Text = "Actualiser", Width = 130, Height = 36 };
-            relire.Click += (s, e) => Actualiser();
-            actionsEntraineurs.Controls.AddRange(new Control[] { supprimer, relire });
-            entraineurs.Controls.Add(grilleEntraineurs); entraineurs.Controls.Add(actionsEntraineurs);
-            AjouterColonne(grilleChevaux, "Id", "Code"); AjouterColonne(grilleChevaux, "Nom", "Nom");
-            AjouterColonne(grilleChevaux, "Age", "Âge"); AjouterColonne(grilleChevaux, "Couleur", "Couleur");
-            AjouterColonne(grilleChevaux, "Specialite", "Spécialité"); AjouterColonne(grilleChevaux, "Sexe", "Sexe");
-            AjouterColonne(grilleChevaux, "Proprietaire", "Propriétaire"); AjouterColonne(grilleChevaux, "Entraineur", "Entraîneur");
-            AjouterColonne(grilleEntraineurs, "Id", "Code"); AjouterColonne(grilleEntraineurs, "Nom", "Nom");
-            AjouterColonne(grilleEntraineurs, "Prenom", "Prénom"); AjouterColonne(grilleEntraineurs, "Civilite", "Civilité");
-            AjouterColonne(grilleEntraineurs, "Localisation", "Localisation");
-            Controls.Add(onglets); Controls.Add(bandeau);
-            Shown += (s, e) => Actualiser();
-            FormClosed += (s, e) => services.Authentification.Deconnecter();
+            gestion = session.Role == "gestionnaire" || session.Role == "administrateur";
+            var gauche = new Panel { Dock = DockStyle.Left, Width = 200, BackColor = ThemeFranceGalop.Panneau };
+            gauche.Controls.Add(ThemeFranceGalop.Libelle("France Galop",20,24,170,28,18,true));
+            var legende = ThemeFranceGalop.Libelle("GESTION DES COURSES",20,51,170,18,10);
+            legende.ForeColor = ThemeFranceGalop.Secondaire; gauche.Controls.Add(legende);
+            navChevaux = Navigation("♞   Chevaux",96,true, () => ChangerVue(true));
+            navEntraineurs = Navigation("♙   Entraîneurs",140,true, () => ChangerVue(false));
+            gauche.Controls.Add(navChevaux); gauche.Controls.Add(navEntraineurs);
+            gauche.Controls.Add(Navigation("▦   Courses",184,false,null));
+            gauche.Controls.Add(Navigation("⇄   Engagements",228,false,null));
+            gauche.Controls.Add(Navigation("☷   Résultats",272,false,null));
+            var deconnexion = Navigation("↪   Déconnexion",0,true, () => { services.Authentification.Deconnecter(); Close(); });
+            gauche.Controls.Add(deconnexion);
+            gauche.Resize += (s,e) => deconnexion.Top = gauche.Height-67;
+            var bordGauche = new Panel { Dock = DockStyle.Right, Width = 1, BackColor = ThemeFranceGalop.Bordure };
+            gauche.Controls.Add(bordGauche);
+            var droite = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            var barreEtat = new Panel { Dock = DockStyle.Bottom, Height = 28, BackColor = ColorTranslator.FromHtml("#F7F9FB") };
+            statut = ThemeFranceGalop.Libelle("Prêt",20,0,500,28,11); statut.ForeColor = ThemeFranceGalop.Secondaire;
+            compte = ThemeFranceGalop.Libelle("Connecté : " + session.Identifiant,0,0,350,28,11);
+            compte.ForeColor = ThemeFranceGalop.Secondaire; compte.TextAlign = ContentAlignment.MiddleRight;
+            barreEtat.Controls.Add(statut); barreEtat.Controls.Add(compte);
+            barreEtat.Resize += (s,e) => compte.Left = barreEtat.Width-compte.Width-20;
+            droite.Controls.Add(contenu); droite.Controls.Add(barreEtat);
+            Surface.Controls.Add(droite); Surface.Controls.Add(gauche);
+            titre = ThemeFranceGalop.Libelle("Chevaux",20,18,600,40,28,true);
+            titreListe = ThemeFranceGalop.Libelle("Liste des chevaux",20,78,350,28,16,true);
+            compteur = ThemeFranceGalop.Libelle("",0,80,150,26,12); compteur.TextAlign = ContentAlignment.MiddleRight;
+            compteur.ForeColor = ThemeFranceGalop.Secondaire;
+            selection = ThemeFranceGalop.Libelle("",20,0,500,24,12); selection.ForeColor = ThemeFranceGalop.Secondaire;
+            titreFiche = ThemeFranceGalop.Libelle("Fiche du cheval",0,0,452,28,16,true);
+            fiche.Controls.Add(titreFiche);
+            titreChevaux = ThemeFranceGalop.Libelle("Chevaux entraînés",0,258,452,28,16,true);
+            grilleChevauxEntraines.Location = new Point(0,292); grilleChevauxEntraines.Size = new Size(452,108);
+            grilleChevauxEntraines.Name = "grilleChevauxEntraines";
+            ThemeFranceGalop.Colonne(grilleChevauxEntraines,"Id","N°",40);
+            ThemeFranceGalop.Colonne(grilleChevauxEntraines,"Nom","Nom",170);
+            ThemeFranceGalop.Colonne(grilleChevauxEntraines,"Age","Âge",50);
+            ThemeFranceGalop.Colonne(grilleChevauxEntraines,"Sexe","Sexe",80);
+            grilleChevauxEntraines.CellDoubleClick += OuvrirCheval;
+            indication = ThemeFranceGalop.Libelle("Cliquer un cheval pour ouvrir sa fiche",0,401,452,24,11);
+            indication.ForeColor = ThemeFranceGalop.Secondaire;
+            fiche.Controls.Add(titreChevaux); fiche.Controls.Add(grilleChevauxEntraines); fiche.Controls.Add(indication);
+            ajouter = ThemeFranceGalop.Bouton("Ajouter"); ajouter.Click += AjouterCheval;
+            modifier = ThemeFranceGalop.Bouton("Modifier",true); modifier.Enabled = false;
+            supprimer = ThemeFranceGalop.Bouton("Supprimer"); supprimer.Click += SupprimerEntraineur;
+            contenu.Controls.AddRange(new Control[] { titre,titreListe,compteur,cadreListe,separation,fiche,selection,ajouter,modifier,supprimer });
+            grilleChevaux.Name = "grilleChevaux"; grilleEntraineurs.Name = "grilleEntraineurs";
+            grilleChevaux.Dock = grilleEntraineurs.Dock = DockStyle.Fill;
+            ThemeFranceGalop.Colonne(grilleChevaux,"Id","N°",44);
+            ThemeFranceGalop.Colonne(grilleChevaux,"Nom","Nom",176);
+            ThemeFranceGalop.Colonne(grilleChevaux,"Couleur","Couleur",126);
+            ThemeFranceGalop.Colonne(grilleChevaux,"Age","Âge",62);
+            ThemeFranceGalop.Colonne(grilleChevaux,"Sexe","Sexe",132);
+            ThemeFranceGalop.Colonne(grilleEntraineurs,"Id","N°",44);
+            ThemeFranceGalop.Colonne(grilleEntraineurs,"Nom","Nom",140);
+            ThemeFranceGalop.Colonne(grilleEntraineurs,"Prenom","Prénom",130);
+            ThemeFranceGalop.Colonne(grilleEntraineurs,"Localisation","Localisation",170);
+            grilleChevaux.CurrentCellChanged += (s,e) => AfficherSelection();
+            grilleEntraineurs.CurrentCellChanged += (s,e) => AfficherSelection();
+            contenu.Resize += (s,e) => Disposer();
+            Shown += (s,e) => Actualiser();
+            FormClosed += (s,e) => services.Authentification.Deconnecter();
+            KeyPreview = true; KeyDown += (s,e) => { if (e.KeyCode == Keys.F5) Actualiser(); };
+            ChangerVue(true); Disposer();
         }
 
-        private static DataGridView Grille()
+        private BoutonFranceGalop Navigation(string texte,int y,bool active,Action action)
         {
-            return new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, AutoGenerateColumns = false,
-                AllowUserToAddRows = false, AllowUserToDeleteRows = false, MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                RowHeadersVisible = false, BackgroundColor = Color.White };
+            var bouton = new BoutonFranceGalop { Text = texte, Navigation = true, Location = new Point(12,y),
+                Size = new Size(176,36), Enabled = active, Font = ThemeFranceGalop.Police() };
+            if (action != null) bouton.Click += (s,e) => action(); return bouton;
         }
-        private static void AjouterColonne(DataGridView grille, string propriete, string titre)
-        { grille.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = propriete, HeaderText = titre, SortMode = DataGridViewColumnSortMode.NotSortable }); }
-
-        private void TraiterErreur(Exception erreur)
+        private void Disposer()
         {
-            ErreursInterface.Afficher(this, erreur);
-            if (erreur is AccesRefuseException && services.Authentification.SessionCourante == null) Close();
+            int largeurListe = Math.Max(360,contenu.Width-540);
+            cadreListe.Bounds = new Rectangle(20,114,largeurListe,Math.Max(200,contenu.Height-210));
+            compteur.Location = new Point(20+largeurListe-150,80);
+            selection.Top = cadreListe.Bottom+8;
+            separation.Bounds = new Rectangle(largeurListe+32,82,1,430);
+            fiche.Location = new Point(largeurListe+56,78);
+            int fin = contenu.Width-28;
+            supprimer.Location = new Point(fin-120,contenu.Height-54);
+            modifier.Location = new Point(fin-248,contenu.Height-54);
+            ajouter.Location = new Point(fin-376,contenu.Height-54);
         }
-
+        private void ChangerVue(bool cheval)
+        {
+            vueChevaux = cheval; Titrer(cheval ? "Chevaux" : "Entraîneurs");
+            titre.Text = cheval ? "Chevaux" : "Entraîneurs";
+            titreListe.Text = cheval ? "Liste des chevaux" : "Liste des entraîneurs";
+            titreFiche.Text = cheval ? "Fiche du cheval" : "Fiche de l'entraîneur";
+            navChevaux.Selectionne = cheval; navEntraineurs.Selectionne = !cheval;
+            navChevaux.Invalidate(); navEntraineurs.Invalidate();
+            ajouter.Enabled = gestion && cheval; supprimer.Enabled = gestion && !cheval;
+            titreChevaux.Visible = grilleChevauxEntraines.Visible = indication.Visible = !cheval;
+            foreach(var ligne in lignes) { fiche.Controls.Remove(ligne); ligne.Dispose(); }
+            lignes.Clear(); champs.Clear();
+            string[] noms = cheval ? new[] {"Code","Nom","Couleur","Âge","Sexe","Spécialité","Nom du père","Nom de la mère","Propriétaire","Entraîneur"}
+                : new[] {"Code","Nom","Prénom","Âge","Civilité","Localisation"};
+            for(int i=0;i<noms.Length;i++)
+            {
+                var label = ThemeFranceGalop.Libelle(noms[i],0,36+i*36,135,32);
+                var texte = new TextBox { ReadOnly = true, TabStop = false };
+                var cadre = ThemeFranceGalop.Encadrer(texte,140,36+i*36,312,32,i==0);
+                fiche.Controls.Add(label); fiche.Controls.Add(cadre); lignes.Add(label); lignes.Add(cadre); champs.Add(noms[i],texte);
+            }
+            cadreListe.Controls.Clear(); cadreListe.Controls.Add(cheval ? grilleChevaux : grilleEntraineurs);
+            AfficherSelection();
+        }
+        private void AfficherSelection()
+        {
+            if(champs.Count==0) return;
+            foreach(var champ in champs.Values) champ.Text = "";
+            compteur.Text = vueChevaux ? chevaux.Count+" chevaux" : entraineurs.Count+" entraîneurs";
+            selection.Text = "Aucune sélection";
+            if(vueChevaux)
+            {
+                var cheval = grilleChevaux.CurrentRow == null ? null : grilleChevaux.CurrentRow.DataBoundItem as Cheval;
+                if(cheval==null) return;
+                champs["Code"].Text=cheval.Id.ToString(); champs["Nom"].Text=cheval.Nom;
+                champs["Couleur"].Text=cheval.Couleur; champs["Âge"].Text=cheval.Age.ToString(); champs["Sexe"].Text=cheval.Sexe;
+                champs["Spécialité"].Text=cheval.Specialite=="Plat" ? "Galop" : cheval.Specialite=="Obstacle" ? "Obstacles" : cheval.Specialite;
+                champs["Nom du père"].Text=cheval.NomPere; champs["Nom de la mère"].Text=cheval.NomMere;
+                champs["Propriétaire"].Text=cheval.Proprietaire; champs["Entraîneur"].Text=cheval.Entraineur;
+                selection.Text="Sélection : "+cheval.Nom;
+            }
+            else
+            {
+                var entraineur = grilleEntraineurs.CurrentRow == null ? null : grilleEntraineurs.CurrentRow.DataBoundItem as Entraineur;
+                if(entraineur==null) { grilleChevauxEntraines.DataSource = new List<Cheval>(); titreChevaux.Text="Chevaux entraînés (0)"; return; }
+                champs["Code"].Text=entraineur.Id.ToString(); champs["Nom"].Text=entraineur.Nom; champs["Prénom"].Text=entraineur.Prenom;
+                int age=DateTime.Today.Year-entraineur.DateNaissance.Year;
+                if(entraineur.DateNaissance>DateTime.Today.AddYears(-age)) age--;
+                champs["Âge"].Text=age.ToString(); champs["Civilité"].Text=entraineur.Civilite=="Mme" ? "Femme" : "Homme";
+                champs["Localisation"].Text=entraineur.Localisation;
+                var lies=chevaux.Where(c=>c.IdEntraineur==entraineur.Id).ToList();
+                grilleChevauxEntraines.DataSource=lies; titreChevaux.Text="Chevaux entraînés ("+lies.Count+")";
+                selection.Text="Sélection : "+entraineur.Prenom+" "+entraineur.Nom;
+            }
+        }
         private void Actualiser()
         {
             try
             {
-                var chevaux = services.Fiches.ListerChevaux();
-                var entraineurs = services.Fiches.ListerEntraineurs();
-                grilleChevaux.DataSource = chevaux;
-                grilleEntraineurs.DataSource = entraineurs;
+                var nouveauxChevaux=services.Fiches.ListerChevaux();
+                var nouveauxEntraineurs=services.Fiches.ListerEntraineurs();
+                chevaux=nouveauxChevaux; entraineurs=nouveauxEntraineurs;
+                grilleChevaux.DataSource=chevaux; grilleEntraineurs.DataSource=entraineurs;
+                AfficherSelection(); statut.Text="Prêt";
             }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            catch(Exception erreur) { TraiterErreur(erreur); }
         }
-
-        private void AjouterCheval(object sender, EventArgs e)
+        private void TraiterErreur(Exception erreur)
         {
+            ErreursInterface.Afficher(this,erreur);
+            if(erreur is AccesRefuseException && services.Authentification.SessionCourante==null) Close();
+        }
+        private void AjouterCheval(object sender,EventArgs e)
+        {
+            if(!vueChevaux) return;
             try
             {
                 services.Authentification.ExigerAcces(true);
-                using (var formulaire = new FrmCheval(services))
-                    if (formulaire.ShowDialog(this) == DialogResult.OK) Actualiser();
+                using(var fenetre=new FrmCheval(services)) if(fenetre.ShowDialog(this)==DialogResult.OK) Actualiser();
             }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            catch(Exception erreur) { TraiterErreur(erreur); }
         }
-
-        private void SupprimerEntraineur(object sender, EventArgs e)
+        private void SupprimerEntraineur(object sender,EventArgs e)
         {
-            var entraineur = grilleEntraineurs.CurrentRow == null ? null : grilleEntraineurs.CurrentRow.DataBoundItem as Entraineur;
-            if (entraineur == null) { MessageBox.Show(this, "Sélectionne un entraîneur."); return; }
-            if (MessageBox.Show(this, "Supprimer " + entraineur.Prenom + " " + entraineur.Nom + " ?",
-                "Confirmer la suppression", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-            try
-            {
-                services.Fiches.SupprimerEntraineur(entraineur.Id);
-                Actualiser();
-                MessageBox.Show(this, "L'entraîneur a été supprimé.", "Suppression effectuée");
-            }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            if(vueChevaux) return;
+            var entraineur=grilleEntraineurs.CurrentRow==null ? null : grilleEntraineurs.CurrentRow.DataBoundItem as Entraineur;
+            if(entraineur==null) { DialogueFranceGalop.Informer(this,"Suppression","Sélectionne un entraîneur."); return; }
+            if(!DialogueFranceGalop.Confirmer(this,"Supprimer l'entraîneur","Supprimer "+entraineur.Prenom+" "+entraineur.Nom+" ? Cette action est définitive.")) return;
+            try { services.Fiches.SupprimerEntraineur(entraineur.Id); Actualiser(); statut.Text="L'entraîneur a été supprimé."; }
+            catch(Exception erreur) { TraiterErreur(erreur); }
+        }
+        private void OuvrirCheval(object sender,DataGridViewCellEventArgs e)
+        {
+            if(e.RowIndex<0) return;
+            var cheval=grilleChevauxEntraines.Rows[e.RowIndex].DataBoundItem as Cheval;
+            if(cheval==null) return;
+            ChangerVue(true);
+            foreach(DataGridViewRow ligne in grilleChevaux.Rows)
+                if(((Cheval)ligne.DataBoundItem).Id==cheval.Id) { grilleChevaux.CurrentCell=ligne.Cells[0]; break; }
         }
     }
 }

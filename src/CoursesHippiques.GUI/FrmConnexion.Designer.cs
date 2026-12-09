@@ -1,15 +1,18 @@
-﻿namespace CoursesHippiques.GUI
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace CoursesHippiques.GUI
 {
     partial class FrmConnexion
     {
         private System.ComponentModel.IContainer components = null;
-        private System.Windows.Forms.Label lblTitre;
-        private System.Windows.Forms.Label lblIdentifiant;
-        private System.Windows.Forms.Label lblMotDePasse;
-        private System.Windows.Forms.TextBox txtIdentifiant;
-        private System.Windows.Forms.TextBox txtMotDePasse;
-        private System.Windows.Forms.Button btnConnexion;
-        private System.Windows.Forms.Label lblMessage;
+        private TextBox txtIdentifiant;
+        private TextBox txtMotDePasse;
+        private Button btnConnexion;
+        private Label lblMessage;
+        private Label logoFranceGalop, titreFranceGalop, sousTitre, piedConnexion;
+        private PanneauBordure carteConnexion;
 
         protected override void Dispose(bool disposing)
         {
@@ -19,67 +22,54 @@
 
         private void InitializeComponent()
         {
-            this.lblTitre = new System.Windows.Forms.Label();
-            this.lblIdentifiant = new System.Windows.Forms.Label();
-            this.lblMotDePasse = new System.Windows.Forms.Label();
-            this.txtIdentifiant = new System.Windows.Forms.TextBox();
-            this.txtMotDePasse = new System.Windows.Forms.TextBox();
-            this.btnConnexion = new System.Windows.Forms.Button();
-            this.lblMessage = new System.Windows.Forms.Label();
-            this.SuspendLayout();
-            this.lblTitre.AutoSize = true;
-            this.lblTitre.Font = new System.Drawing.Font("Segoe UI", 21F, System.Drawing.FontStyle.Bold);
-            this.lblTitre.Location = new System.Drawing.Point(35, 28);
-            this.lblTitre.Name = "lblTitre";
-            this.lblTitre.Text = "Courses hippiques";
-            this.lblIdentifiant.AutoSize = true;
-            this.lblIdentifiant.Location = new System.Drawing.Point(38, 100);
-            this.lblIdentifiant.Name = "lblIdentifiant";
-            this.lblIdentifiant.Text = "Identifiant";
-            this.txtIdentifiant.Location = new System.Drawing.Point(38, 125);
-            this.txtIdentifiant.MaxLength = 80;
-            this.txtIdentifiant.Name = "txtIdentifiant";
-            this.txtIdentifiant.Size = new System.Drawing.Size(410, 25);
-            this.txtIdentifiant.TabIndex = 0;
-            this.lblMotDePasse.AutoSize = true;
-            this.lblMotDePasse.Location = new System.Drawing.Point(38, 170);
-            this.lblMotDePasse.Name = "lblMotDePasse";
-            this.lblMotDePasse.Text = "Mot de passe";
-            this.txtMotDePasse.Location = new System.Drawing.Point(38, 195);
-            this.txtMotDePasse.Name = "txtMotDePasse";
-            this.txtMotDePasse.Size = new System.Drawing.Size(410, 25);
-            this.txtMotDePasse.UseSystemPasswordChar = true;
-            this.txtMotDePasse.TabIndex = 1;
-            this.btnConnexion.Location = new System.Drawing.Point(38, 250);
-            this.btnConnexion.Name = "btnConnexion";
-            this.btnConnexion.Size = new System.Drawing.Size(410, 40);
-            this.btnConnexion.TabIndex = 2;
-            this.btnConnexion.Text = "Se connecter";
-            this.btnConnexion.UseVisualStyleBackColor = true;
-            this.btnConnexion.Click += new System.EventHandler(this.SeConnecter);
-            this.lblMessage.ForeColor = System.Drawing.Color.Maroon;
-            this.lblMessage.Location = new System.Drawing.Point(38, 305);
-            this.lblMessage.Name = "lblMessage";
-            this.lblMessage.Size = new System.Drawing.Size(410, 65);
-            this.AcceptButton = this.btnConnexion;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(490, 395);
-            this.Controls.Add(this.lblTitre);
-            this.Controls.Add(this.lblIdentifiant);
-            this.Controls.Add(this.txtIdentifiant);
-            this.Controls.Add(this.lblMotDePasse);
-            this.Controls.Add(this.txtMotDePasse);
-            this.Controls.Add(this.btnConnexion);
-            this.Controls.Add(this.lblMessage);
-            this.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.Name = "FrmConnexion";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Courses hippiques - Connexion";
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            SuspendLayout();
+            Titrer("Connexion"); ClientSize = new Size(1280,640); MinimumSize = new Size(900,600);
+            logoFranceGalop = ThemeFranceGalop.Libelle("♞",0,35,60,55,48);
+            logoFranceGalop.Font = new Font("Segoe UI Symbol",48,GraphicsUnit.Pixel);
+            logoFranceGalop.AutoEllipsis = false; logoFranceGalop.Size = new Size(100,70); logoFranceGalop.TextAlign = ContentAlignment.MiddleCenter; logoFranceGalop.ForeColor = ThemeFranceGalop.Marine;
+            titreFranceGalop = ThemeFranceGalop.Libelle("FRANCE GALOP",0,94,500,40,30,true);
+            titreFranceGalop.TextAlign = ContentAlignment.MiddleCenter; titreFranceGalop.ForeColor = ThemeFranceGalop.Marine;
+            sousTitre = ThemeFranceGalop.Libelle("Application de gestion des courses hippiques",0,138,600,26,14);
+            sousTitre.TextAlign = ContentAlignment.MiddleCenter; sousTitre.ForeColor = ThemeFranceGalop.Secondaire;
+            carteConnexion = new PanneauBordure { Size = new Size(504,274), Fond = ThemeFranceGalop.Panneau,
+                BackColor = ThemeFranceGalop.Panneau };
+            carteConnexion.Controls.Add(ThemeFranceGalop.Libelle("Connexion",28,20,400,32,20,true));
+            carteConnexion.Controls.Add(ThemeFranceGalop.Libelle("Identifiant",28,72,125,32));
+            carteConnexion.Controls.Add(ThemeFranceGalop.Libelle("Mot de passe",28,116,125,32));
+            txtIdentifiant = new TextBox { Name = "txtIdentifiant", MaxLength = 80, TabIndex = 0 };
+            txtMotDePasse = new TextBox { Name = "txtMotDePasse", UseSystemPasswordChar = true, TabIndex = 1 };
+            carteConnexion.Controls.Add(ThemeFranceGalop.Encadrer(txtIdentifiant,164,72));
+            carteConnexion.Controls.Add(ThemeFranceGalop.Encadrer(txtMotDePasse,164,116));
+            btnConnexion = ThemeFranceGalop.Bouton("Se connecter",true);
+            btnConnexion.Name = "btnConnexion"; btnConnexion.Location = new Point(164,174); btnConnexion.TabIndex = 2;
+            btnConnexion.Click += SeConnecter; carteConnexion.Controls.Add(btnConnexion);
+            lblMessage = ThemeFranceGalop.Libelle("",28,162,448,32,12);
+            lblMessage.Name = "lblMessage"; lblMessage.Visible = false; lblMessage.Padding = new Padding(8,0,0,0);
+            lblMessage.TextChanged += (s,e) =>
+            {
+                lblMessage.Visible = !string.IsNullOrEmpty(lblMessage.Text);
+                bool attente = lblMessage.Text.Contains("en cours");
+                lblMessage.BackColor = attente ? ThemeFranceGalop.Selection : ColorTranslator.FromHtml("#FFF0F2");
+                lblMessage.ForeColor = attente ? ThemeFranceGalop.Marine : ColorTranslator.FromHtml("#C5364D");
+                btnConnexion.Top = lblMessage.Visible ? 210 : 174;
+            };
+            carteConnexion.Controls.Add(lblMessage);
+            piedConnexion = ThemeFranceGalop.Libelle("Gestion des chevaux, des courses et des engagements",0,490,700,28,12);
+            piedConnexion.TextAlign = ContentAlignment.MiddleCenter; piedConnexion.ForeColor = ThemeFranceGalop.Secondaire;
+            Surface.Controls.AddRange(new Control[] { logoFranceGalop,titreFranceGalop,sousTitre,carteConnexion,piedConnexion });
+            Surface.Resize += (s,e) => PositionnerConnexion();
+            AcceptButton = btnConnexion; ResumeLayout(false); PositionnerConnexion();
+        }
+
+        private void PositionnerConnexion()
+        {
+            int centre = Surface.ClientSize.Width / 2;
+            int decalage = Math.Max(0,(Surface.ClientSize.Height-606)/2);
+            logoFranceGalop.Location = new Point(centre-50,25+decalage);
+            titreFranceGalop.Location = new Point(centre-250,88+decalage);
+            sousTitre.Location = new Point(centre-300,135+decalage);
+            carteConnexion.Location = new Point(centre-252,196+decalage);
+            piedConnexion.Location = new Point(centre-350,490+decalage);
         }
     }
 }
