@@ -28,6 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="VerificateurMotDePasse.cs" />
   </ItemGroup>
   <ItemGroup>    <ProjectReference Include="..\CoursesHippiques.BO\CoursesHippiques.BO.csproj"><Project>{7E58E27A-38CB-5BE8-9676-D21BF9C69686}</Project><Name>CoursesHippiques.BO</Name></ProjectReference>
     <ProjectReference Include="..\CoursesHippiques.DAL\CoursesHippiques.DAL.csproj"><Project>{A3EFC32E-8815-5600-8B05-C7396DB92F9F}</Project><Name>CoursesHippiques.DAL</Name></ProjectReference></ItemGroup>
