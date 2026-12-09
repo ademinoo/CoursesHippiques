@@ -8,6 +8,7 @@ using CoursesHippiques.BO;
 
 namespace CoursesHippiques.GUI
 {
+    // Meme formulaire pour ajouter un cheval ou modifier un cheval existant.
     public sealed class FrmCheval : FrmFranceGalop
     {
         private readonly ServicesApplication services;
@@ -18,6 +19,8 @@ namespace CoursesHippiques.GUI
         private readonly Button enregistrer = ThemeFranceGalop.Bouton("Enregistrer",true);
         private readonly Button annuler = ThemeFranceGalop.Bouton("Annuler");
         private bool enregistrementEnCours;
+        // Si cette valeur est null, on ajoute. Sinon, on modifie ce cheval.
+        private Cheval chevalModifie;
 
         public FrmCheval(ServicesApplication services)
         {
@@ -51,6 +54,30 @@ namespace CoursesHippiques.GUI
             enregistrer.Click+=Enregistrer; Shown+=(s,e)=>ChargerReferences();
         }
 
+        // Mode modification : remplit les champs avec les donnees du cheval choisi.
+        public FrmCheval(ServicesApplication services, Cheval cheval) : this(services)
+        {
+            if (cheval == null) throw new ArgumentNullException(nameof(cheval));
+            chevalModifie = cheval;
+            Titrer("Modifier — Chevaux",false);
+            foreach (Control controle in Surface.Controls)
+                if (controle is Label && controle.Text == "Nouvelle fiche") controle.Text = "Modifier la fiche";
+            // Le code reste visible mais ne peut pas etre modifie.
+            foreach (Control controle in Surface.Controls)
+                foreach (Control enfant in controle.Controls)
+                    if (enfant is TextBox && enfant.Text == "Automatique") enfant.Text = cheval.Id.ToString();
+            foreach (Control controle in Surface.Controls)
+                if (controle is Label && controle.Text.StartsWith("Code attribué")) controle.Text = "Le code du cheval est conservé.";
+            nom.Text = cheval.Nom; couleur.Text = cheval.Couleur;
+            pere.Text = cheval.NomPere; mere.Text = cheval.NomMere;
+            naissance.MinDate = DateTimePicker.MinimumDateTime;
+            if (cheval.DateNaissance > naissance.MaxDate) naissance.MaxDate = cheval.DateNaissance;
+            naissance.Value = cheval.DateNaissance;
+            sexe.SelectedItem = cheval.Sexe;
+            specialite.SelectedItem = cheval.Specialite == "Plat" ? "Galop"
+                : cheval.Specialite == "Obstacle" ? "Obstacles" : cheval.Specialite;
+        }
+
         private void AjouterLigne(string titre,Control controle,int y,bool grise=false)
         {
             Surface.Controls.Add(ThemeFranceGalop.Libelle(titre,24,y,150,32));
@@ -71,6 +98,7 @@ namespace CoursesHippiques.GUI
             public string Libelle { get; set; }
         }
 
+        // Charge les personnes a choisir et retrouve celles du cheval en modification.
         private void ChargerReferences()
         {
             try
@@ -88,6 +116,11 @@ namespace CoursesHippiques.GUI
                 proprietaire.ValueMember = entraineur.ValueMember = "Id";
                 proprietaire.DataSource = proprietaires; entraineur.DataSource = entraineurs;
                 proprietaire.SelectedIndex = entraineur.SelectedIndex = -1;
+                if (chevalModifie != null)
+                {
+                    proprietaire.SelectedValue = chevalModifie.IdProprietaire;
+                    entraineur.SelectedValue = chevalModifie.IdEntraineur;
+                }
                 if (proprietaires.Count == 0 || entraineurs.Count == 0)
                 {
                     enregistrer.Enabled = false;
@@ -97,20 +130,30 @@ namespace CoursesHippiques.GUI
             catch (Exception erreur) { enregistrer.Enabled = false; ErreursInterface.Afficher(this, erreur); }
         }
 
+        // Construit le cheval a partir des champs puis appelle l ajout ou la modification.
         private async void Enregistrer(object sender, EventArgs e)
         {
             if (enregistrementEnCours) return;
             if (proprietaire.SelectedItem == null || entraineur.SelectedItem == null
                 || sexe.SelectedItem == null || specialite.SelectedItem == null)
             { DialogueFranceGalop.Informer(this,"Saisie incomplète","Choisis la spécialité, le sexe, le propriétaire et l'entraîneur.",true); return; }
-            var cheval = new Cheval(0, nom.Text, naissance.Value, couleur.Text,
+            var cheval = new Cheval(chevalModifie == null ? 0 : chevalModifie.Id, nom.Text, naissance.Value, couleur.Text,
                 specialite.SelectedItem.ToString(), pere.Text, mere.Text, sexe.SelectedItem.ToString(),
                 ((Reference)proprietaire.SelectedItem).Id, ((Reference)entraineur.SelectedItem).Id);
             enregistrementEnCours = true; enregistrer.Enabled = annuler.Enabled = false;
             try
             {
-                int id = await Task.Run(() => services.Fiches.AjouterCheval(cheval));
-                DialogueFranceGalop.Informer(this,"Ajout effectué","Le cheval a été enregistré sous le code " + id + ".");
+                // Le service verifie les droits et les champs avant d ecrire en base.
+                if (chevalModifie == null)
+                {
+                    int id = await Task.Run(() => services.Fiches.AjouterCheval(cheval));
+                    DialogueFranceGalop.Informer(this,"Ajout effectué","Le cheval a été enregistré sous le code " + id + ".");
+                }
+                else
+                {
+                    await Task.Run(() => services.Fiches.ModifierCheval(cheval));
+                    DialogueFranceGalop.Informer(this,"Modification effectuée","Le cheval a été modifié.");
+                }
                 DialogResult = DialogResult.OK; Close();
             }
             catch (Exception erreur) { ErreursInterface.Afficher(this, erreur); }

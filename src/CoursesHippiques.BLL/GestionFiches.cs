@@ -6,6 +6,8 @@ using CoursesHippiques.DAL;
 
 namespace CoursesHippiques.BLL
 {
+    // Regles metier : controle les droits et les donnees avant d appeler les DAO.
+    // Les DAO sont les classes qui executent les requetes SQL.
     public sealed class GestionFiches
     {
         private readonly AuthentificationService authentification;
@@ -27,6 +29,7 @@ namespace CoursesHippiques.BLL
         public List<Cheval> ListerChevaux()
         { authentification.ExigerAcces(false); return AccesDonnees.Executer(() => chevaux.Lister()); }
 
+        // Refuse un texte vide ou trop long, puis retire les espaces aux extremites.
         private static string Texte(string valeur, int maximum, string champ)
         {
             if (string.IsNullOrWhiteSpace(valeur) || valeur.Trim().Length > maximum)
@@ -36,6 +39,7 @@ namespace CoursesHippiques.BLL
 
         public int AjouterCheval(Cheval cheval)
         {
+            // Une ecriture exige une session avec le droit de modifier les donnees.
             authentification.ExigerAcces(true);
             if (cheval == null) throw new RegleMetierException("Renseigne la fiche du cheval.");
             string specialite = Texte(cheval.Specialite, 20, "La spécialité");
@@ -67,8 +71,67 @@ namespace CoursesHippiques.BLL
             });
         }
 
+        // Lot Enzo : valide les nouvelles valeurs et conserve le code du cheval.
+        public void ModifierCheval(Cheval cheval)
+        {
+            // Une ecriture exige une session avec le droit de modifier les donnees.
+            authentification.ExigerAcces(true);
+            if (cheval == null) throw new RegleMetierException("Renseigne la fiche du cheval.");
+            if (cheval.Id <= 0) throw new RegleMetierException("Sélectionne un cheval.");
+            string specialite = Texte(cheval.Specialite, 20, "La spécialité");
+            if (specialite.Equals("Galop", StringComparison.OrdinalIgnoreCase)
+                || specialite.Equals("Plat", StringComparison.OrdinalIgnoreCase)) specialite = "Plat";
+            else if (specialite.Equals("Obstacles", StringComparison.OrdinalIgnoreCase)
+                || specialite.Equals("Obstacle", StringComparison.OrdinalIgnoreCase)) specialite = "Obstacle";
+            else if (specialite.Equals("Trot", StringComparison.OrdinalIgnoreCase)) specialite = "Trot";
+            else throw new RegleMetierException("Choisis Plat (galop), Obstacle ou Trot.");
+            string sexe = Texte(cheval.Sexe, 20, "Le sexe");
+            if (sexe.Equals("Mâle", StringComparison.OrdinalIgnoreCase)) sexe = "Mâle";
+            else if (sexe.Equals("Femelle", StringComparison.OrdinalIgnoreCase)) sexe = "Femelle";
+            else throw new RegleMetierException("Choisis Mâle ou Femelle.");
+            if (cheval.DateNaissance.Date > DateTime.Today)
+                throw new RegleMetierException("La naissance ne peut pas être dans le futur.");
+            if (cheval.IdProprietaire <= 0 || cheval.IdEntraineur <= 0)
+                throw new RegleMetierException("Choisis un propriétaire et un entraîneur.");
+            var valide = new Cheval(cheval.Id, Texte(cheval.Nom, 80, "Le nom"), cheval.DateNaissance,
+                Texte(cheval.Couleur, 20, "La couleur"), specialite,
+                Texte(cheval.NomPere, 80, "Le père"), Texte(cheval.NomMere, 80, "La mère"),
+                sexe, cheval.IdProprietaire, cheval.IdEntraineur);
+            AccesDonnees.Executer(() =>
+            {
+                if (!proprietaires.Existe(valide.IdProprietaire) || !entraineurs.Existe(valide.IdEntraineur))
+                    throw new RegleMetierException("Une personne sélectionnée n'existe plus. Actualise les listes.");
+                try
+                {
+                    if (chevaux.Modifier(valide) != 1)
+                        throw new RegleMetierException("Ce cheval a été supprimé. Actualise la liste.");
+                    return true;
+                }
+                catch (SqlException erreur) when (erreur.Number == 547)
+                { throw new RegleMetierException("Une personne sélectionnée a été supprimée. Actualise les listes."); }
+            });
+        }
+
+        // Lot Enzo : valide la fiche et retourne le code cree par SQL Server.
+        public int AjouterEntraineur(Entraineur entraineur)
+        {
+            // Une ecriture exige une session avec le droit de modifier les donnees.
+            authentification.ExigerAcces(true);
+            if (entraineur == null) throw new RegleMetierException("Renseigne la fiche de l'entraîneur.");
+            if (entraineur.DateNaissance.Date > DateTime.Today)
+                throw new RegleMetierException("La naissance ne peut pas être dans le futur.");
+            string civilite = Texte(entraineur.Civilite, 20, "La civilité");
+            if (civilite != "M" && civilite != "Mme")
+                throw new RegleMetierException("Choisis M ou Mme.");
+            var valide = new Entraineur(0, Texte(entraineur.Nom, 80, "Le nom"),
+                Texte(entraineur.Prenom, 80, "Le prénom"), entraineur.DateNaissance, civilite,
+                Texte(entraineur.Localisation, 80, "La localisation"));
+            return AccesDonnees.Executer(() => entraineurs.Ajouter(valide));
+        }
+
         public void SupprimerEntraineur(int id)
         {
+            // Une ecriture exige une session avec le droit de modifier les donnees.
             authentification.ExigerAcces(true);
             if (id <= 0) throw new RegleMetierException("Sélectionne un entraîneur.");
             AccesDonnees.Executer(() =>

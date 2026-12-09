@@ -78,7 +78,7 @@ namespace CoursesHippiques.GUI
             indication.ForeColor = ThemeFranceGalop.Secondaire;
             fiche.Controls.Add(titreChevaux); fiche.Controls.Add(grilleChevauxEntraines); fiche.Controls.Add(indication);
             ajouter = ThemeFranceGalop.Bouton("Ajouter"); ajouter.Click += AjouterCheval;
-            modifier = ThemeFranceGalop.Bouton("Modifier",true); modifier.Enabled = false;
+            modifier = ThemeFranceGalop.Bouton("Modifier",true); modifier.Enabled = false; modifier.Click += ModifierCheval;
             supprimer = ThemeFranceGalop.Bouton("Supprimer"); supprimer.Click += SupprimerEntraineur;
             contenu.Controls.AddRange(new Control[] { titre,titreListe,compteur,cadreListe,separation,fiche,selection,ajouter,modifier,supprimer });
             grilleChevaux.Name = "grilleChevaux"; grilleEntraineurs.Name = "grilleEntraineurs";
@@ -128,7 +128,7 @@ namespace CoursesHippiques.GUI
             titreFiche.Text = cheval ? "Fiche du cheval" : "Fiche de l'entraîneur";
             navChevaux.Selectionne = cheval; navEntraineurs.Selectionne = !cheval;
             navChevaux.Invalidate(); navEntraineurs.Invalidate();
-            ajouter.Enabled = gestion && cheval; supprimer.Enabled = gestion && !cheval;
+            ajouter.Enabled = gestion; supprimer.Enabled = gestion && !cheval;
             titreChevaux.Visible = grilleChevauxEntraines.Visible = indication.Visible = !cheval;
             foreach(var ligne in lignes) { fiche.Controls.Remove(ligne); ligne.Dispose(); }
             lignes.Clear(); champs.Clear();
@@ -150,6 +150,7 @@ namespace CoursesHippiques.GUI
             foreach(var champ in champs.Values) champ.Text = "";
             compteur.Text = vueChevaux ? chevaux.Count+" chevaux" : entraineurs.Count+" entraîneurs";
             selection.Text = "Aucune sélection";
+            modifier.Enabled = gestion && vueChevaux && grilleChevaux.CurrentRow != null;
             if(vueChevaux)
             {
                 var cheval = grilleChevaux.CurrentRow == null ? null : grilleChevaux.CurrentRow.DataBoundItem as Cheval;
@@ -175,6 +176,7 @@ namespace CoursesHippiques.GUI
                 selection.Text="Sélection : "+entraineur.Prenom+" "+entraineur.Nom;
             }
         }
+        // Relit la base pour afficher les donnees apres un ajout ou une modification.
         private void Actualiser()
         {
             try
@@ -192,16 +194,32 @@ namespace CoursesHippiques.GUI
             ErreursInterface.Afficher(this,erreur);
             if(erreur is AccesRefuseException && services.Authentification.SessionCourante==null) Close();
         }
+        // Le bouton Ajouter ouvre le formulaire de la vue active : cheval ou entraineur.
         private void AjouterCheval(object sender,EventArgs e)
         {
-            if(!vueChevaux) return;
             try
             {
                 services.Authentification.ExigerAcces(true);
-                using(var fenetre=new FrmCheval(services)) if(fenetre.ShowDialog(this)==DialogResult.OK) Actualiser();
+                using(Form fenetre = vueChevaux ? (Form)new FrmCheval(services) : new FrmEntraineur(services))
+                    if(fenetre.ShowDialog(this)==DialogResult.OK) Actualiser();
             }
             catch(Exception erreur) { TraiterErreur(erreur); }
         }
+        // Ouvre le cheval selectionne et actualise la liste si la sauvegarde a reussi.
+        private void ModifierCheval(object sender,EventArgs e)
+        {
+            if (!vueChevaux) return;
+            var cheval = grilleChevaux.CurrentRow == null ? null : grilleChevaux.CurrentRow.DataBoundItem as Cheval;
+            if (cheval == null) return;
+            try
+            {
+                services.Authentification.ExigerAcces(true);
+                using (var fenetre = new FrmCheval(services, cheval))
+                    if (fenetre.ShowDialog(this) == DialogResult.OK) Actualiser();
+            }
+            catch (Exception erreur) { TraiterErreur(erreur); }
+        }
+
         private void SupprimerEntraineur(object sender,EventArgs e)
         {
             if(vueChevaux) return;

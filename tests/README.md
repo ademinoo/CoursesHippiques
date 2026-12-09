@@ -9,3 +9,18 @@ Les fiches temporaires portent un préfixe aléatoire `RECETTE_ADEM_`. Le nettoy
 Couverture principale : authentification et refus, compte inactif, injection SQL, lecture DAO, persistance de tous les champs d'un cheval, apostrophes/accents, limites, références, suppression autorisée/refusée, contrainte FK, droits du consultant, déconnexion, invalidation de session, erreur SQL et captures des écrans.
 
 Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplace pas la recette croisée des fonctions d'Enzo et Axel ni la validation finale par l'équipe.
+
+## Vérifications du lot Enzo
+
+La campagne principale inclut l'ajout d'entraîneur (persistance, accents, apostrophes, validations sans insertion), la modification de cheval (identifiant conservé, tous les champs et références, refus sans modification) et le refus des écritures pour le consultant. Elle utilise les mêmes fiches temporaires et le même nettoyage que la campagne Adem. Les tests SQL doivent être exécutés sur Windows avec une base de développement chargée.
+
+Contrôle sans SQL ni interface, également exécutable sur Mac avec Mono :
+
+```sh
+msbuild tests/CoursesHippiques.Recette/CoursesHippiques.Recette.csproj /p:Configuration=Debug /p:UseSharedCompilation=false /nologo /verbosity:minimal
+mono tests/CoursesHippiques.Recette/bin/Debug/CoursesHippiques.Recette.exe --sans-base
+```
+
+Ce contrôle vérifie que les deux nouvelles méthodes BLL refusent les écritures sans session avant tout accès SQL.
+
+Recette manuelle sous Windows : se connecter comme gestionnaire, ajouter un entraîneur, vérifier les champs dans la liste, puis annuler un second ajout et vérifier l'absence de nouvelle ligne. Modifier tous les champs d'un cheval, notamment ses références, vérifier la fiche après relecture puis après reconnexion. Annuler une modification et vérifier que les anciennes valeurs restent présentes. Essayer des champs vides, trop longs, une naissance future et des références supprimées pendant la saisie. Répéter avec le compte administrateur. Comme consultant, vérifier que les boutons Ajouter et Modifier sont désactivés dans les vues concernées. Fermer puis rouvrir l'édition avant l'enregistrement ne doit pas écrire de données.
