@@ -9,7 +9,7 @@
     <Reference Include="System" /><Reference Include="System.Core" />
     <Reference Include="System.Data" /><Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
-    <Compile Include="Program.cs" />
+    <Compile Include="ProgramTests.cs" />
     <ProjectReference Include="..\..\src\CoursesHippiques.BO\CoursesHippiques.BO.csproj" />
     <ProjectReference Include="..\..\src\CoursesHippiques.BLL\CoursesHippiques.BLL.csproj" />
     <ProjectReference Include="..\..\src\CoursesHippiques.DAL\CoursesHippiques.DAL.csproj" />

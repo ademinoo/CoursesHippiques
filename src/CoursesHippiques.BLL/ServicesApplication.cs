@@ -2,6 +2,7 @@
 
 namespace CoursesHippiques.BLL
 {
+    // Assemble la connexion, les acces SQL et les services utilises par les fenetres.
     public sealed class ServicesApplication
     {
         public AuthentificationService Authentification { get; private set; }

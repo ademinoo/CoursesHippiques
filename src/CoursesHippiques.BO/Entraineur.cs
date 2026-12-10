@@ -2,6 +2,7 @@ using System;
 
 namespace CoursesHippiques.BO
 {
+    // Donnees d un entraineur. Personne fournit le code, le nom, le prenom, la naissance et la civilite.
     public sealed class Entraineur : Personne
     {
         public string Localisation { get; private set; }

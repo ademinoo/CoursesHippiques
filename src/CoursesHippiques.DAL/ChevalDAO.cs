@@ -78,5 +78,31 @@ namespace CoursesHippiques.DAL
                 return (int)commande.ExecuteScalar();
             }
         }
+
+        // Met a jour uniquement le cheval qui porte ce code (WHERE id_cheval=@id).
+        // Retourne le nombre de lignes modifiees : 0 si le cheval n existe plus.
+        public int Modifier(Cheval cheval)
+        {
+            using (var connexion = fabrique.CreerConnexion())
+            using (var commande = connexion.CreateCommand())
+            {
+                commande.CommandText = @"UPDATE dbo.cheval SET nom_cheval=@nom,
+                    date_nais_cheval=@date,couleur_cheval=@couleur,specialite_cheval=@specialite,
+                    nom_pere_cheval=@pere,nom_mere_cheval=@mere,sexe_cheval=@sexe,
+                    id_proprietaire=@proprietaire,id_entraineur=@entraineur WHERE id_cheval=@id";
+                commande.Parameters.Add("@id", SqlDbType.Int).Value = cheval.Id;
+                commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = cheval.Nom;
+                commande.Parameters.Add("@date", SqlDbType.Date).Value = cheval.DateNaissance;
+                commande.Parameters.Add("@couleur", SqlDbType.NVarChar, 20).Value = cheval.Couleur;
+                commande.Parameters.Add("@specialite", SqlDbType.NVarChar, 20).Value = cheval.Specialite;
+                commande.Parameters.Add("@pere", SqlDbType.NVarChar, 80).Value = cheval.NomPere;
+                commande.Parameters.Add("@mere", SqlDbType.NVarChar, 80).Value = cheval.NomMere;
+                commande.Parameters.Add("@sexe", SqlDbType.NVarChar, 20).Value = cheval.Sexe;
+                commande.Parameters.Add("@proprietaire", SqlDbType.Int).Value = cheval.IdProprietaire;
+                commande.Parameters.Add("@entraineur", SqlDbType.Int).Value = cheval.IdEntraineur;
+                connexion.Open();
+                return commande.ExecuteNonQuery();
+            }
+        }
     }
 }

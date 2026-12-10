@@ -12,11 +12,35 @@ Consultant : lecture seule. Gestionnaire et administrateur : ajout de cheval et 
 
 1. Ouvrir ce dossier dans VS Code, ou `CoursesHippiques.sln` dans Visual Studio.
 2. Prérequis : Windows, développement Desktop .NET de Visual Studio, targeting pack .NET Framework 4.8, SQL Server 2019 minimum.
-3. La base locale `courses_hippiques` a été créée et chargée le 9 décembre 2026 avec les scripts fournis. Sur un autre poste, suivre `sql/README.md` pour installer une base neuve. Ne pas rejouer le chargement sur une base remplie.
+3. La création et le chargement de `courses_hippiques` ont été rapportés sur le poste de recette Windows le 9 décembre 2026 ; cela ne signifie pas que la base existe sur chaque poste. Vérifier son instance locale. Sur un autre poste, suivre `sql/README.md` pour installer une base neuve. Ne pas rejouer le chargement sur une base remplie.
 4. Adapter `src/CoursesHippiques.GUI/App.config` à son instance. La configuration fournie utilise `localhost`, l'authentification Windows, le chiffrement et la confiance dans le certificat SQL local de développement. Elle ne contient pas de mot de passe SQL. Sur un serveur de déploiement, utiliser un certificat validé et adapter cette configuration.
 5. Compiler avec `Ctrl+Maj+B` dans VS Code, puis exécuter la tâche « Lancer CoursesHippiques ». Dans Visual Studio, choisir GUI comme projet de démarrage et utiliser F5.
 
 Comptes fictifs du jeu : `gestionnaire1`, `admin`, `consultant1`. Mot de passe de démonstration : `PpeDemo2026!`. `ancien_user` est inactif et doit être refusé.
+
+### Développement sur macOS avec Rider
+
+Le code peut être modifié sur Mac. Avec Mono/MSBuild et les références .NET Framework 4.8 installés, vérifier la compilation depuis la racine :
+
+```sh
+msbuild CoursesHippiques.sln /t:Build /p:Configuration=Debug /p:UseSharedCompilation=false /nologo /verbosity:minimal
+```
+
+Cette compilation ne valide pas l'exécution de Windows Forms sur macOS. Le concepteur, le lancement de l'interface et la recette SQL sont à vérifier sous Windows. Dans Rider sur Windows, choisir `CoursesHippiques.GUI` comme configuration de lancement ; `Program.Main` ouvre `FrmConnexion`, puis une authentification réussie ouvre `FrmAccueil`.
+
+`localhost` désigne la machine qui lance l'application. La connexion fournie utilise l'identité Windows du processus : elle ne connecte pas automatiquement le Mac à la base d'un collègue. Le script `scripts/Build.ps1` et les tâches VS Code fournis ciblent Windows.
+
+Les annexes SQL des documents Word contiennent une suppression de base et des mots de passe en clair. Pour installer une base neuve, utiliser les scripts du dépôt, qui protègent une base déjà remplie et stockent des hachages. Ne pas exécuter les annexes Word sur une base existante.
+
+## Lot Enzo du sprint 2
+
+Fonctions implémentées : ajout d'entraîneur et modification de cheval, réservés aux gestionnaires et administrateurs. Les droits sont contrôlés dans la BLL à chaque écriture.
+
+Dans la vue Entraîneurs, « Ajouter » ouvre la saisie du nom, prénom, naissance, civilité (M/Mme) et localisation. Les textes sont obligatoires, nettoyés et limités à 80 caractères ; la naissance future est refusée. Le code est généré par SQL Server.
+
+Dans la vue Chevaux, sélectionner une ligne puis « Modifier ». La fiche est préremplie, son code est conservé et les validations de l'ajout restent appliquées. Une référence supprimée ou un cheval supprimé pendant l'édition est signalé sans fermer la saisie. « Annuler » n'écrit rien ; après succès, les listes et les fiches sont actualisées.
+
+Compilation vérifiée sur Mac. La persistance SQL, l'affichage et les parcours utilisateur restent à vérifier sous Windows avec la campagne de recette et les contrôles décrits dans `tests/README.md`.
 
 ## Maquette
 
@@ -51,7 +75,7 @@ Pour les six parcours d'interface additionnels, après compilation du projet de 
 & .\tests\CoursesHippiques.Recette\bin\Debug\CoursesHippiques.Recette.exe .\work\recette-adem --interface
 ```
 
-Le bilan de cette campagne couvre le lot Adem implémenté, pas l'intégralité des 64 cas de recette du sprint. Les éditions de cheval/entraîneur, l'ajout d'entraîneur, la suppression de cheval et la navigation détaillée depuis une fiche entraîneur restent dans les autres lots.
+Le bilan de cette campagne couvre le lot Adem implémenté, pas l'intégralité des 64 cas de recette du sprint. L'édition d'entraîneur, la suppression de cheval et la navigation détaillée depuis une fiche entraîneur restent dans les autres lots.
 
 ## Git
 

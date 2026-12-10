@@ -2,6 +2,7 @@
 
 namespace CoursesHippiques.BO
 {
+    // Donnees d un cheval transportees entre les fenetres, les services et la base.
     public sealed class Cheval
     {
         public int Id { get; private set; }

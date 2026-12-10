@@ -11,6 +11,7 @@ using CoursesHippiques.BLL;
 using CoursesHippiques.DAL;
 using CoursesHippiques.GUI;
 
+// Programme de tests uniquement. Le demarrage de l application est dans src/CoursesHippiques.GUI/Program.cs.
 internal static class Program
 {
     private const string Connexion = "Data Source=localhost;Initial Catalog=courses_hippiques;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connect Timeout=3";
@@ -207,7 +208,7 @@ internal static class Program
                     fenetre.Show(); Application.DoEvents();
                     ((TextBox)typeof(FrmEntraineur).GetField("localisation", flags).GetValue(fenetre)).Text = "Deauville";
                     ((Button)fenetre.AcceptButton).PerformClick();
-                    Verifier(fenetre.DialogResult == DialogResult.OK);
+                    Attendre(() => fenetre.DialogResult == DialogResult.OK);
                 }
                 Verifier(services.Fiches.ListerEntraineurs().Single(x => x.Id == id).Localisation == "Deauville");
             }
@@ -254,9 +255,72 @@ internal static class Program
         return echecs == 0 ? 0 : 1;
     }
 
+    private static void TesterEnzo(ServicesApplication services, int proprietaire, int autreProprietaire, int entraineur, int chevalId)
+    {
+        int avantEntraineurs = Effectif("entraineur"), avantChevaux = Effectif("cheval");
+        int nouveau = 0;
+        Cas("Enzo : entraîneur persisté avec accents et apostrophes", () =>
+        {
+            nouveau = services.Fiches.AjouterEntraineur(new Entraineur(0, " " + Prefixe + " ", " Léa d'Été ",
+                new DateTime(1985,5,12), "Mme", " L'Haÿ-les-Roses "));
+            var relu = services.Fiches.ListerEntraineurs().Single(e => e.Id == nouveau);
+            Verifier(relu.Nom == Prefixe && relu.Prenom == "Léa d'Été" && relu.Civilite == "Mme"
+                && relu.Localisation == "L'Haÿ-les-Roses" && relu.DateNaissance == new DateTime(1985,5,12));
+        });
+        Cas("Enzo : validations entraîneur sans insertion", () =>
+        {
+            Refus<RegleMetierException>(() => services.Fiches.AjouterEntraineur(null));
+            foreach (var invalide in new[] {
+                new Entraineur(0," ","Léa",DateTime.Today,"Mme","Paris"),
+                new Entraineur(0,Prefixe," ",DateTime.Today,"Mme","Paris"),
+                new Entraineur(0,Prefixe,"Léa",DateTime.Today.AddDays(1),"Mme","Paris"),
+                new Entraineur(0,Prefixe,"Léa",DateTime.Today,"autre","Paris"),
+                new Entraineur(0,Prefixe,"Léa",DateTime.Today,"Mme",new string('a',81)) })
+                Refus<RegleMetierException>(() => services.Fiches.AjouterEntraineur(invalide));
+            Verifier(Effectif("entraineur") == avantEntraineurs + 1);
+        });
+        Cas("Enzo : modification conserve l'identifiant et persiste tous les champs", () =>
+        {
+            services.Fiches.ModifierCheval(new Cheval(chevalId,Prefixe + " modifié",new DateTime(2021,4,5),
+                "Noir","Obstacles","Père modifié","Mère modifiée","Mâle",autreProprietaire,nouveau));
+            var relu = services.Fiches.ListerChevaux().Single(c => c.Id == chevalId);
+            Verifier(relu.Nom == Prefixe + " modifié" && relu.DateNaissance == new DateTime(2021,4,5)
+                && relu.Couleur == "Noir" && relu.Specialite == "Obstacle" && relu.NomPere == "Père modifié"
+                && relu.NomMere == "Mère modifiée" && relu.Sexe == "Mâle"
+                && relu.IdProprietaire == autreProprietaire && relu.IdEntraineur == nouveau
+                && Effectif("cheval") == avantChevaux);
+        });
+        Cas("Enzo : modification invalide ne change pas la fiche", () =>
+        {
+            var avant = services.Fiches.ListerChevaux().Single(c => c.Id == chevalId);
+            Refus<RegleMetierException>(() => services.Fiches.ModifierCheval(null));
+            foreach (var invalide in new[] {
+                new Cheval(0,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
+                new Cheval(chevalId," ",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
+                new Cheval(chevalId,"Nom",DateTime.Today.AddDays(1),"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
+                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Inconnu","Père","Mère","Mâle",proprietaire,entraineur),
+                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",int.MaxValue,entraineur),
+                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,int.MaxValue),
+                new Cheval(int.MaxValue,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur) })
+                Refus<RegleMetierException>(() => services.Fiches.ModifierCheval(invalide));
+            var apres = services.Fiches.ListerChevaux().Single(c => c.Id == chevalId);
+            Verifier(avant.Nom == apres.Nom && avant.IdProprietaire == apres.IdProprietaire
+                && avant.IdEntraineur == apres.IdEntraineur && Effectif("cheval") == avantChevaux);
+        });
+    }
+
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Contains("--sans-base"))
+        {
+            var sansSession = new ServicesApplication(Connexion);
+            Cas("Enzo : ajout entraîneur sans session refusé", () =>
+                Refus<AccesRefuseException>(() => sansSession.Fiches.AjouterEntraineur(null)));
+            Cas("Enzo : modification cheval sans session refusée", () =>
+                Refus<AccesRefuseException>(() => sansSession.Fiches.ModifierCheval(null)));
+            return echecs == 0 ? 0 : 1;
+        }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         dossier = args.Length > 0 ? args[0] : Path.Combine(Environment.CurrentDirectory, "work", "recette-adem");
@@ -376,6 +440,8 @@ internal static class Program
                 Refus<RegleMetierException>(() => services.Fiches.SupprimerCheval(temporaire));
                 Refus<RegleMetierException>(() => services.Fiches.SupprimerCheval(0));
             });
+
+            TesterEnzo(services, proprietaire, proprietaireBis, entraineur, chevalId);
             Cas("Connexion consultant", () => Verifier(services.Authentification.Authentifier("consultant1","PpeDemo2026!").Role == "consultant"));
             Cas("Axel : droits consultant", () =>
             {
@@ -384,6 +450,8 @@ internal static class Program
             });
             Cas("Consultant : lecture autorisée", () => Verifier(services.Fiches.ListerProprietaires().Count > 0));
             Cas("Consultant : ajout interdit même par BLL", () => Refus<AccesRefuseException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire,entraineur))));
+            Cas("Enzo : consultant ne peut ajouter un entraîneur", () => Refus<AccesRefuseException>(() => services.Fiches.AjouterEntraineur(null)));
+            Cas("Enzo : consultant ne peut modifier un cheval", () => Refus<AccesRefuseException>(() => services.Fiches.ModifierCheval(null)));
             Cas("Consultant : suppression interdite même par BLL", () => Refus<AccesRefuseException>(() => services.Fiches.SupprimerEntraineur(libre)));
             Cas("Déconnexion bloque une ancienne référence de service", () => { services.Authentification.Deconnecter(); Refus<AccesRefuseException>(() => services.Fiches.ListerEntraineurs()); });
             Cas("Connexion administrateur avec collation sans casse ni accent", () => Verifier(services.Authentification.Authentifier("ÁDMIN","PpeDemo2026!").Role == "administrateur"));
