@@ -1,0 +1,69 @@
+Campagne du 10 decembre 2026
+
+OK | Lecture sans session refusée
+OK | Ajout sans session refusé
+OK | Suppression sans session refusée
+OK | Identifiant vide refusé
+OK | Identifiant trop long refusé
+OK | Compte absent refusé
+OK | Injection SQL refusée
+OK | Mauvais mot de passe refusé
+OK | Compte inactif refusé
+OK | Connexion gestionnaire
+OK | DAO utilisateur : compte trouvé et actif
+OK | DAO utilisateur : inconnu retourne null
+OK | Liste des propriétaires et homonymes distincts
+OK | Listes chevaux et entraîneurs
+OK | Ajout valide : apostrophes, accents et identité SQL
+OK | Persistance de tous les champs et normalisation Galop/Plat
+OK | Nom vide refusé
+OK | Nom à 81 caractères refusé
+OK | Couleur à 21 caractères refusée
+OK | Père absent refusé
+OK | Mère absente refusée
+OK | Naissance future refusée
+OK | Spécialité invalide refusée
+OK | Sexe invalide refusé
+OK | Propriétaire absent refusé
+OK | Propriétaire inexistant refusé
+OK | Entraîneur inexistant refusé
+OK | Fiche nulle refusée
+OK | Les saisies invalides n'insèrent aucune ligne
+OK | Entraîneur lié protégé par BLL
+OK | Entraîneur lié protégé par FK SQL
+OK | Suppression d'un entraîneur libre
+OK | Suppression répétée signalée
+OK | Code de suppression invalide refusé
+OK | Axel : modification et persistance entraineur
+OK | Axel : validations sans ecriture partielle
+OK | Axel : fiche disparue signalee
+OK | Axel : cheval engage protege
+OK | Axel : suppression cheval libre et repetee
+OK | Connexion consultant
+OK | Axel : droits consultant
+OK | Consultant : lecture autorisée
+OK | Consultant : ajout interdit même par BLL
+OK | Consultant : suppression interdite même par BLL
+OK | Déconnexion bloque une ancienne référence de service
+OK | Connexion administrateur avec collation sans casse ni accent
+OK | Administrateur : écriture autorisée
+OK | Échec de connexion détruit la session précédente
+OK | Désactivation en cours de session prise en compte
+OK | Rôle inconnu refusé
+OK | Hachage mal formé refusé
+OK | Panne SQL traduite en erreur applicative
+OK | Paramètres cryptographiques invalides refusés
+OK | Captures des écrans et masque de mot de passe
+OK | Nettoyage : effectifs initiaux conservés dans les 7 tables
+55/55 contrôles réussis ; 0 échec(s).
+
+
+OK | Interface : champs vides signalés sans connexion
+OK | Interface : connexion refusée et mot de passe effacé
+OK | Interface : connexion par bouton, accueil, fermeture et session détruite
+OK | Interface : références chargées, sélections obligatoires et annulation sans insertion
+OK | Maquette : fiche entraîneur, chevaux liés et double clic vers la fiche cheval
+OK | Maquette : confirmation avec annulation par défaut
+OK | Axel interface : prechargement, annulation et sauvegarde entraineur
+OK | Axel interface : annulation puis confirmation suppression cheval
+8/8 contrôles interface réussis.

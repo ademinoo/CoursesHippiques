@@ -1,4 +1,4 @@
-﻿# Vérifications du lot Adem
+# Vérifications du lot Adem
 
 La campagne principale est un programme de recette C# ciblant .NET Framework 4.8, sans paquet de test à télécharger. Elle appelle les véritables services BLL et DAO sur SQL Server local. Elle exige le jeu fourni ; elle ne crée pas ni ne réinitialise la base.
 
@@ -9,3 +9,7 @@ Les fiches temporaires portent un préfixe aléatoire `RECETTE_ADEM_`. Le nettoy
 Couverture principale : authentification et refus, compte inactif, injection SQL, lecture DAO, persistance de tous les champs d'un cheval, apostrophes/accents, limites, références, suppression autorisée/refusée, contrainte FK, droits du consultant, déconnexion, invalidation de session, erreur SQL et captures des écrans.
 
 Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplace pas la recette croisée des fonctions d'Enzo et Axel ni la validation finale par l'équipe.
+
+## Extension lot Axel - 10 decembre 2026
+
+La recette inclut la modification d'entraineur, les validations et droits, la suppression d'un cheval libre et le refus pour un cheval engage. Total : 55 controles metier et 8 parcours avec --interface. Les donnees temporaires sont nettoyees.

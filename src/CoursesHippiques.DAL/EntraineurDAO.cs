@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Data;
 using CoursesHippiques.BO;
 
@@ -43,6 +43,25 @@ namespace CoursesHippiques.DAL
         { return Compter("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@id", id) == 1; }
         public int CompterChevaux(int id)
         { return Compter("SELECT COUNT(*) FROM dbo.cheval WHERE id_entraineur=@id", id); }
+
+        public int Modifier(Entraineur entraineur)
+        {
+            using (var connexion = fabrique.CreerConnexion())
+            using (var commande = connexion.CreateCommand())
+            {
+                commande.CommandText = @"UPDATE dbo.entraineur SET nom_entraineur=@nom,
+                    prenom_entraineur=@prenom,date_nais_entraineur=@date,
+                    civilite_entraineur=@civilite,localisation_entraineur=@ville WHERE id_entraineur=@id";
+                commande.Parameters.Add("@id", SqlDbType.Int).Value = entraineur.Id;
+                commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = entraineur.Nom;
+                commande.Parameters.Add("@prenom", SqlDbType.NVarChar, 80).Value = entraineur.Prenom;
+                commande.Parameters.Add("@date", SqlDbType.Date).Value = entraineur.DateNaissance;
+                commande.Parameters.Add("@civilite", SqlDbType.NVarChar, 20).Value = entraineur.Civilite;
+                commande.Parameters.Add("@ville", SqlDbType.NVarChar, 80).Value = entraineur.Localisation;
+                connexion.Open();
+                return commande.ExecuteNonQuery();
+            }
+        }
 
         public int Supprimer(int id)
         {

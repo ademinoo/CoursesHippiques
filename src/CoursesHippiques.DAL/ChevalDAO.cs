@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Data;
 using CoursesHippiques.BO;
 
@@ -30,6 +30,30 @@ namespace CoursesHippiques.DAL
                             lecteur.GetString(10), lecteur.GetString(11)));
             }
             return resultat;
+        }
+
+        public int CompterEngagements(int id)
+        {
+            using (var connexion = fabrique.CreerConnexion())
+            using (var commande = connexion.CreateCommand())
+            {
+                commande.CommandText = "SELECT COUNT(*) FROM dbo.engagement WHERE id_cheval=@id";
+                commande.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                connexion.Open();
+                return (int)commande.ExecuteScalar();
+            }
+        }
+
+        public int Supprimer(int id)
+        {
+            using (var connexion = fabrique.CreerConnexion())
+            using (var commande = connexion.CreateCommand())
+            {
+                commande.CommandText = "DELETE FROM dbo.cheval WHERE id_cheval=@id";
+                commande.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                connexion.Open();
+                return commande.ExecuteNonQuery();
+            }
         }
 
         public int Ajouter(Cheval cheval)

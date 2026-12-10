@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using CoursesHippiques.BO;
@@ -64,6 +64,46 @@ namespace CoursesHippiques.BLL
                 try { return chevaux.Ajouter(valide); }
                 catch (SqlException erreur) when (erreur.Number == 547)
                 { throw new RegleMetierException("Une personne sélectionnée a été supprimée. Actualise les listes."); }
+            });
+        }
+
+        public void ModifierEntraineur(Entraineur entraineur)
+        {
+            authentification.ExigerAcces(true);
+            if (entraineur == null || entraineur.Id <= 0)
+                throw new RegleMetierException("Sélectionne un entraîneur.");
+            if (entraineur.DateNaissance > DateTime.Today || entraineur.DateNaissance < new DateTime(1753, 1, 1))
+                throw new RegleMetierException("La date de naissance doit être comprise entre le 01/01/1753 et aujourd'hui.");
+            if (entraineur.Civilite != "M" && entraineur.Civilite != "Mme")
+                throw new RegleMetierException("Choisis M ou Mme.");
+            var valide = new Entraineur(entraineur.Id, Texte(entraineur.Nom, 80, "Le nom"),
+                Texte(entraineur.Prenom, 80, "Le prénom"), entraineur.DateNaissance, entraineur.Civilite,
+                Texte(entraineur.Localisation, 80, "La localisation"));
+            AccesDonnees.Executer(() =>
+            {
+                if (entraineurs.Modifier(valide) != 1)
+                    throw new RegleMetierException("Cet entraîneur n'existe plus. Actualise la liste.");
+                return true;
+            });
+        }
+
+        public void SupprimerCheval(int id)
+        {
+            authentification.ExigerAcces(true);
+            if (id <= 0) throw new RegleMetierException("Sélectionne un cheval.");
+            AccesDonnees.Executer(() =>
+            {
+                if (chevaux.CompterEngagements(id) > 0)
+                    throw new RegleMetierException("Suppression refusée : ce cheval possède des engagements.");
+                // La clé étrangère protège aussi contre un engagement ajouté entre les deux requêtes.
+                try
+                {
+                    if (chevaux.Supprimer(id) != 1)
+                        throw new RegleMetierException("Ce cheval a déjà été supprimé. Actualise la liste.");
+                }
+                catch (SqlException erreur) when (erreur.Number == 547)
+                { throw new RegleMetierException("Suppression refusée : ce cheval est utilisé par un engagement."); }
+                return true;
             });
         }
 

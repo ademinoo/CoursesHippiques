@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -78,8 +78,8 @@ namespace CoursesHippiques.GUI
             indication.ForeColor = ThemeFranceGalop.Secondaire;
             fiche.Controls.Add(titreChevaux); fiche.Controls.Add(grilleChevauxEntraines); fiche.Controls.Add(indication);
             ajouter = ThemeFranceGalop.Bouton("Ajouter"); ajouter.Click += AjouterCheval;
-            modifier = ThemeFranceGalop.Bouton("Modifier",true); modifier.Enabled = false;
-            supprimer = ThemeFranceGalop.Bouton("Supprimer"); supprimer.Click += SupprimerEntraineur;
+            modifier = ThemeFranceGalop.Bouton("Modifier",true); modifier.Click += ModifierEntraineur;
+            supprimer = ThemeFranceGalop.Bouton("Supprimer"); supprimer.Click += SupprimerSelection;
             contenu.Controls.AddRange(new Control[] { titre,titreListe,compteur,cadreListe,separation,fiche,selection,ajouter,modifier,supprimer });
             grilleChevaux.Name = "grilleChevaux"; grilleEntraineurs.Name = "grilleEntraineurs";
             grilleChevaux.Dock = grilleEntraineurs.Dock = DockStyle.Fill;
@@ -128,7 +128,7 @@ namespace CoursesHippiques.GUI
             titreFiche.Text = cheval ? "Fiche du cheval" : "Fiche de l'entraîneur";
             navChevaux.Selectionne = cheval; navEntraineurs.Selectionne = !cheval;
             navChevaux.Invalidate(); navEntraineurs.Invalidate();
-            ajouter.Enabled = gestion && cheval; supprimer.Enabled = gestion && !cheval;
+            ajouter.Enabled = gestion && cheval; supprimer.Enabled = gestion; modifier.Enabled = gestion && !cheval;
             titreChevaux.Visible = grilleChevauxEntraines.Visible = indication.Visible = !cheval;
             foreach(var ligne in lignes) { fiche.Controls.Remove(ligne); ligne.Dispose(); }
             lignes.Clear(); champs.Clear();
@@ -202,15 +202,37 @@ namespace CoursesHippiques.GUI
             }
             catch(Exception erreur) { TraiterErreur(erreur); }
         }
-        private void SupprimerEntraineur(object sender,EventArgs e)
+        private void SupprimerSelection(object sender,EventArgs e)
         {
-            if(vueChevaux) return;
+            if(vueChevaux)
+            {
+                var cheval = grilleChevaux.CurrentRow == null ? null : grilleChevaux.CurrentRow.DataBoundItem as Cheval;
+                if (cheval == null) { DialogueFranceGalop.Informer(this,"Suppression","Sélectionne un cheval."); return; }
+                if (!DialogueFranceGalop.Confirmer(this,"Supprimer le cheval","Supprimer " + cheval.Nom + " ? Cette action est définitive.")) return;
+                try { services.Fiches.SupprimerCheval(cheval.Id); Actualiser(); statut.Text = "Le cheval a été supprimé."; }
+                catch (Exception erreur) { TraiterErreur(erreur); }
+                return;
+            }
             var entraineur=grilleEntraineurs.CurrentRow==null ? null : grilleEntraineurs.CurrentRow.DataBoundItem as Entraineur;
             if(entraineur==null) { DialogueFranceGalop.Informer(this,"Suppression","Sélectionne un entraîneur."); return; }
             if(!DialogueFranceGalop.Confirmer(this,"Supprimer l'entraîneur","Supprimer "+entraineur.Prenom+" "+entraineur.Nom+" ? Cette action est définitive.")) return;
             try { services.Fiches.SupprimerEntraineur(entraineur.Id); Actualiser(); statut.Text="L'entraîneur a été supprimé."; }
             catch(Exception erreur) { TraiterErreur(erreur); }
         }
+        private void ModifierEntraineur(object sender, EventArgs e)
+        {
+            if (vueChevaux) return;
+            var entraineur = grilleEntraineurs.CurrentRow == null ? null : grilleEntraineurs.CurrentRow.DataBoundItem as Entraineur;
+            if (entraineur == null) { DialogueFranceGalop.Informer(this,"Modification","Sélectionne un entraîneur."); return; }
+            try
+            {
+                services.Authentification.ExigerAcces(true);
+                using (var fenetre = new FrmEntraineur(services, entraineur))
+                    if (fenetre.ShowDialog(this) == DialogResult.OK) Actualiser();
+            }
+            catch (Exception erreur) { TraiterErreur(erreur); }
+        }
+
         private void OuvrirCheval(object sender,DataGridViewCellEventArgs e)
         {
             if(e.RowIndex<0) return;

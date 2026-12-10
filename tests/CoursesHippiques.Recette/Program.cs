@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -183,6 +183,71 @@ internal static class Program
                 annuler.PerformClick(); Verifier(dialogue.DialogResult==DialogResult.Cancel); dialogue.Close();
             }
         });
+        Cas("Axel interface : prechargement, annulation et sauvegarde entraineur", () =>
+        {
+            int id = CreerPersonne("entraineur");
+            try
+            {
+                services.Authentification.Authentifier("gestionnaire1", "PpeDemo2026!");
+                var original = services.Fiches.ListerEntraineurs().Single(x => x.Id == id);
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                using (var fenetre = new FrmEntraineur(services, original))
+                {
+                    fenetre.Show(); Application.DoEvents();
+                    var nom = (TextBox)typeof(FrmEntraineur).GetField("nom", flags).GetValue(fenetre);
+                    using (var image = new Bitmap(fenetre.Width, fenetre.Height))
+                    { fenetre.DrawToBitmap(image, new Rectangle(0,0,image.Width,image.Height)); image.Save(Path.Combine(dossier,"modification-entraineur.png")); }
+                    Verifier(nom.Text == Prefixe);
+                    nom.Text = "Ne pas enregistrer";
+                    ((Button)fenetre.CancelButton).PerformClick(); fenetre.Close();
+                }
+                Verifier(services.Fiches.ListerEntraineurs().Single(x => x.Id == id).Nom == Prefixe);
+                using (var fenetre = new FrmEntraineur(services, original))
+                {
+                    fenetre.Show(); Application.DoEvents();
+                    ((TextBox)typeof(FrmEntraineur).GetField("localisation", flags).GetValue(fenetre)).Text = "Deauville";
+                    ((Button)fenetre.AcceptButton).PerformClick();
+                    Verifier(fenetre.DialogResult == DialogResult.OK);
+                }
+                Verifier(services.Fiches.ListerEntraineurs().Single(x => x.Id == id).Localisation == "Deauville");
+            }
+            finally { Sql("DELETE dbo.entraineur WHERE id_entraineur=@p0", id); services.Authentification.Deconnecter(); }
+        });
+        Cas("Axel interface : annulation puis confirmation suppression cheval", () =>
+        {
+            services.Authentification.Authentifier("gestionnaire1", "PpeDemo2026!");
+            var personnes = services.Fiches.ListerProprietaires();
+            var entraineurs = services.Fiches.ListerEntraineurs();
+            int id = services.Fiches.AjouterCheval(Cheval(personnes[0].Id, entraineurs[0].Id, Prefixe + " UI"));
+            try
+            {
+                using (var fenetre = new FrmAccueil(services))
+                {
+                    fenetre.Show(); Application.DoEvents();
+                    var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                    var grille = (DataGridView)typeof(FrmAccueil).GetField("grilleChevaux", flags).GetValue(fenetre);
+                    foreach (DataGridViewRow ligne in grille.Rows)
+                        if (((Cheval)ligne.DataBoundItem).Id == id) grille.CurrentCell = ligne.Cells[0];
+                    var bouton = (Button)typeof(FrmAccueil).GetField("supprimer", flags).GetValue(fenetre);
+                    foreach (bool confirmer in new[] { false, true })
+                    using (var horloge = new System.Windows.Forms.Timer { Interval = 100 })
+                    {
+                        horloge.Tick += (s,e) =>
+                        {
+                            var dialogue = Application.OpenForms.Cast<Form>().FirstOrDefault(f => f.GetType().Name == "DialogueFranceGalop");
+                            if (dialogue == null) return;
+                            horloge.Stop();
+                            var boutons = dialogue.Controls.Cast<Control>().SelectMany(c => c.Controls.Cast<Control>()).OfType<Button>();
+                            boutons.Single(b => b.Text == (confirmer ? "Confirmer" : "Annuler")).PerformClick();
+                        };
+                        horloge.Start(); bouton.PerformClick(); horloge.Stop();
+                        Verifier((int)Sql("SELECT COUNT(*) FROM dbo.cheval WHERE id_cheval=@p0",id) == (confirmer ? 0 : 1));
+                    }
+                    fenetre.Close();
+                }
+            }
+            finally { Sql("DELETE dbo.cheval WHERE id_cheval=@p0",id); services.Authentification.Deconnecter(); }
+        });
         string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles interface réussis.";
         Console.WriteLine(synthese);
         File.WriteAllLines(Path.Combine(dossier, "resultats-interface.txt"), Resultats.Concat(new[] { synthese }));
@@ -277,7 +342,46 @@ internal static class Program
             Cas("Suppression d'un entraîneur libre", () => { services.Fiches.SupprimerEntraineur(libre); Verifier((int)Sql("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@p0", libre) == 0); });
             Cas("Suppression répétée signalée", () => Refus<RegleMetierException>(() => services.Fiches.SupprimerEntraineur(libre)));
             Cas("Code de suppression invalide refusé", () => Refus<RegleMetierException>(() => services.Fiches.SupprimerEntraineur(0)));
+            Cas("Axel : modification et persistance entraineur", () =>
+            {
+                services.Fiches.ModifierEntraineur(new Entraineur(entraineur, Prefixe, "Axel", new DateTime(1988,2,3), "M", "Paris"));
+                var relu = services.Fiches.ListerEntraineurs().Single(x => x.Id == entraineur);
+                Verifier(relu.Nom == Prefixe && relu.Prenom == "Axel" && relu.DateNaissance == new DateTime(1988,2,3)
+                    && relu.Civilite == "M" && relu.Localisation == "Paris");
+                Verifier(services.Fiches.ListerChevaux().Single(x => x.Id == chevalId).Entraineur.Contains("Axel"));
+            });
+            Cas("Axel : validations sans ecriture partielle", () =>
+            {
+                Refus<RegleMetierException>(() => services.Fiches.ModifierEntraineur(null));
+                Refus<RegleMetierException>(() => services.Fiches.ModifierEntraineur(new Entraineur(entraineur," ","A",DateTime.Today,"M","Paris")));
+                Refus<RegleMetierException>(() => services.Fiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today.AddDays(1),"M","Paris")));
+                Refus<RegleMetierException>(() => services.Fiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"Homme","Paris")));
+                Refus<RegleMetierException>(() => services.Fiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,new string('x',81),DateTime.Today,"M","Paris")));
+                Refus<RegleMetierException>(() => services.Fiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M"," ")));
+                Verifier(services.Fiches.ListerEntraineurs().Single(x => x.Id == entraineur).Prenom == "Axel");
+            });
+            Cas("Axel : fiche disparue signalee", () => Refus<RegleMetierException>(() =>
+                services.Fiches.ModifierEntraineur(new Entraineur(libre,Prefixe,"A",DateTime.Today,"Mme","Paris"))));
+            Cas("Axel : cheval engage protege", () =>
+            {
+                int engage = (int)Sql("SELECT TOP(1) id_cheval FROM dbo.engagement");
+                Refus<RegleMetierException>(() => services.Fiches.SupprimerCheval(engage));
+                Verifier((int)Sql("SELECT COUNT(*) FROM dbo.cheval WHERE id_cheval=@p0", engage) == 1);
+            });
+            Cas("Axel : suppression cheval libre et repetee", () =>
+            {
+                int temporaire = services.Fiches.AjouterCheval(Cheval(proprietaire, entraineur, Prefixe + " libre"));
+                services.Fiches.SupprimerCheval(temporaire);
+                Verifier((int)Sql("SELECT COUNT(*) FROM dbo.cheval WHERE id_cheval=@p0", temporaire) == 0);
+                Refus<RegleMetierException>(() => services.Fiches.SupprimerCheval(temporaire));
+                Refus<RegleMetierException>(() => services.Fiches.SupprimerCheval(0));
+            });
             Cas("Connexion consultant", () => Verifier(services.Authentification.Authentifier("consultant1","PpeDemo2026!").Role == "consultant"));
+            Cas("Axel : droits consultant", () =>
+            {
+                Refus<AccesRefuseException>(() => services.Fiches.SupprimerCheval(chevalId));
+                Refus<AccesRefuseException>(() => services.Fiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M","Paris")));
+            });
             Cas("Consultant : lecture autorisée", () => Verifier(services.Fiches.ListerProprietaires().Count > 0));
             Cas("Consultant : ajout interdit même par BLL", () => Refus<AccesRefuseException>(() => services.Fiches.AjouterCheval(Cheval(proprietaire,entraineur))));
             Cas("Consultant : suppression interdite même par BLL", () => Refus<AccesRefuseException>(() => services.Fiches.SupprimerEntraineur(libre)));
