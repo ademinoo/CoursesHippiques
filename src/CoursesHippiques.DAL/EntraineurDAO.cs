@@ -1,98 +1,153 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using CoursesHippiques.BO;
 
 namespace CoursesHippiques.DAL
 {
-    public sealed class EntraineurDAO
+    public class EntraineurDAO
     {
-        private readonly FabriqueConnexion fabrique;
-        public EntraineurDAO(FabriqueConnexion fabrique) { this.fabrique = fabrique; }
-
-        public List<Entraineur> Lister()
+        // REPERE A25 - COMMUN - Liste utilisée dans l'accueil et dans le choix d'un entraîneur.
+        public static List<Entraineur> Lister()
         {
-            var resultat = new List<Entraineur>();
-            using (var connexion = fabrique.CreerConnexion())
-            using (var commande = connexion.CreateCommand())
+            List<Entraineur> resultat = new List<Entraineur>();
+            SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
+            try
             {
-                commande.CommandText = @"SELECT id_entraineur,nom_entraineur,prenom_entraineur,
+                using (SqlCommand commande = connexion.CreateCommand())
+                {
+                    commande.CommandText = @"SELECT id_entraineur,nom_entraineur,prenom_entraineur,
                     date_nais_entraineur,civilite_entraineur,localisation_entraineur
                     FROM dbo.entraineur ORDER BY nom_entraineur,prenom_entraineur,id_entraineur";
-                connexion.Open();
-                using (var lecteur = commande.ExecuteReader())
-                    while (lecteur.Read())
-                        resultat.Add(new Entraineur(lecteur.GetInt32(0), lecteur.GetString(1),
-                            lecteur.GetString(2), lecteur.GetDateTime(3), lecteur.GetString(4), lecteur.GetString(5)));
+                    using (SqlDataReader lecteur = commande.ExecuteReader())
+                        while (lecteur.Read())
+                            resultat.Add(new Entraineur(lecteur.GetInt32(0), lecteur.GetString(1),
+                                lecteur.GetString(2), lecteur.GetDateTime(3), lecteur.GetString(4), lecteur.GetString(5)));
+                }
+            }
+            finally
+            {
+                ConnexionBD.GetConnexionBD().CloseConnexion();
             }
             return resultat;
         }
 
-        // Ajoute une ligne en base et retourne son code genere automatiquement.
-        // Les parametres transmettent les valeurs sans les coller dans le texte SQL.
-        public int Ajouter(Entraineur entraineur)
+        // REPERE A26 - Exécute un comptage avec un identifiant paramétré.
+        // Le texte SQL est choisi par les méthodes de cette classe, jamais par une saisie utilisateur.
+        private static int Compter(string sql, int id)
         {
-            using (var connexion = fabrique.CreerConnexion())
-            using (var commande = connexion.CreateCommand())
+            SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
+            try
             {
-                commande.CommandText = @"INSERT INTO dbo.entraineur
-                    (nom_entraineur,prenom_entraineur,date_nais_entraineur,civilite_entraineur,localisation_entraineur)
-                    OUTPUT INSERTED.id_entraineur VALUES (@nom,@prenom,@date,@civilite,@localisation)";
-                commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = entraineur.Nom;
-                commande.Parameters.Add("@prenom", SqlDbType.NVarChar, 80).Value = entraineur.Prenom;
-                commande.Parameters.Add("@date", SqlDbType.Date).Value = entraineur.DateNaissance;
-                commande.Parameters.Add("@civilite", SqlDbType.NVarChar, 20).Value = entraineur.Civilite;
-                commande.Parameters.Add("@localisation", SqlDbType.NVarChar, 80).Value = entraineur.Localisation;
-                connexion.Open();
-                return (int)commande.ExecuteScalar();
+                using (SqlCommand commande = connexion.CreateCommand())
+                {
+                    commande.CommandText = sql;
+                    commande.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                    // Lire la première ligne du résultat avec la méthode du cours.
+                    using (SqlDataReader lecteur = commande.ExecuteReader())
+                    {
+                        if (lecteur.Read())
+                        {
+                            return lecteur.GetInt32(0);
+                        }
+                    }
+                    return 0;
+                }
+            }
+            finally
+            {
+                ConnexionBD.GetConnexionBD().CloseConnexion();
             }
         }
 
-        private int Compter(string sql, int id)
+        // REPERE A27 - ADEM - Vérifie que l'entraîneur choisi existe avant de rattacher le cheval.
+        public static bool Existe(int id)
         {
-            using (var connexion = fabrique.CreerConnexion())
-            using (var commande = connexion.CreateCommand())
-            {
-                commande.CommandText = sql;
-                commande.Parameters.Add("@id", SqlDbType.Int).Value = id;
-                connexion.Open();
-                return (int)commande.ExecuteScalar();
-            }
+            return Compter("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@id", id) == 1;
+        }
+        // REPERE A28 - ADEM - Compte les chevaux liés à l'entraîneur avant sa suppression.
+        public static int CompterChevaux(int id)
+        {
+            return Compter("SELECT COUNT(*) FROM dbo.cheval WHERE id_entraineur=@id", id);
         }
 
-        public bool Existe(int id)
-        { return Compter("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@id", id) == 1; }
-        public int CompterChevaux(int id)
-        { return Compter("SELECT COUNT(*) FROM dbo.cheval WHERE id_entraineur=@id", id); }
-
-        public int Modifier(Entraineur entraineur)
+        // REPERE X01 - AXEL - Modification d'un entraîneur. Ce n'est pas la suppression réalisée par Adem.
+        public static int Modifier(Entraineur entraineur)
         {
-            using (var connexion = fabrique.CreerConnexion())
-            using (var commande = connexion.CreateCommand())
+            SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
+            try
             {
-                commande.CommandText = @"UPDATE dbo.entraineur SET nom_entraineur=@nom,
+                using (SqlCommand commande = connexion.CreateCommand())
+                {
+                    commande.CommandText = @"UPDATE dbo.entraineur SET nom_entraineur=@nom,
                     prenom_entraineur=@prenom,date_nais_entraineur=@date,
                     civilite_entraineur=@civilite,localisation_entraineur=@ville WHERE id_entraineur=@id";
-                commande.Parameters.Add("@id", SqlDbType.Int).Value = entraineur.Id;
-                commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = entraineur.Nom;
-                commande.Parameters.Add("@prenom", SqlDbType.NVarChar, 80).Value = entraineur.Prenom;
-                commande.Parameters.Add("@date", SqlDbType.Date).Value = entraineur.DateNaissance;
-                commande.Parameters.Add("@civilite", SqlDbType.NVarChar, 20).Value = entraineur.Civilite;
-                commande.Parameters.Add("@ville", SqlDbType.NVarChar, 80).Value = entraineur.Localisation;
-                connexion.Open();
-                return commande.ExecuteNonQuery();
+                    commande.Parameters.Add("@id", SqlDbType.Int).Value = entraineur.Id;
+                    commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = entraineur.Nom;
+                    commande.Parameters.Add("@prenom", SqlDbType.NVarChar, 80).Value = entraineur.Prenom;
+                    commande.Parameters.Add("@date", SqlDbType.Date).Value = entraineur.DateNaissance;
+                    commande.Parameters.Add("@civilite", SqlDbType.NVarChar, 20).Value = entraineur.Civilite;
+                    commande.Parameters.Add("@ville", SqlDbType.NVarChar, 80).Value = entraineur.Localisation;
+                    return commande.ExecuteNonQuery();
+                }
+            }
+            finally
+            {
+                ConnexionBD.GetConnexionBD().CloseConnexion();
             }
         }
 
-        public int Supprimer(int id)
+        // REPERE A29 - ADEM - Supprime uniquement la ligne correspondant à @id.
+        // ExecuteNonQuery renvoie le nombre de lignes supprimées ; la BLL attend 1.
+        public static int Supprimer(int id)
         {
-            using (var connexion = fabrique.CreerConnexion())
-            using (var commande = connexion.CreateCommand())
+            SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
+            try
             {
-                commande.CommandText = "DELETE FROM dbo.entraineur WHERE id_entraineur=@id";
-                commande.Parameters.Add("@id", SqlDbType.Int).Value = id;
-                connexion.Open();
-                return commande.ExecuteNonQuery();
+                using (SqlCommand commande = connexion.CreateCommand())
+                {
+                    commande.CommandText = "DELETE FROM dbo.entraineur WHERE id_entraineur=@id";
+                    commande.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                    return commande.ExecuteNonQuery();
+                }
+            }
+            finally
+            {
+                ConnexionBD.GetConnexionBD().CloseConnexion();
             }
         }
+        // REPERE E01 - ENZO - Ajout d'un entraîneur, avec récupération du code généré par SQL Server.
+        public static int Ajouter(Entraineur entraineur)
+        {
+            SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
+            try
+            {
+                using (SqlCommand commande = connexion.CreateCommand())
+                {
+                    commande.CommandText = @"INSERT INTO dbo.entraineur
+                    (nom_entraineur,prenom_entraineur,date_nais_entraineur,civilite_entraineur,localisation_entraineur)
+                    OUTPUT INSERTED.id_entraineur VALUES (@nom,@prenom,@date,@civilite,@localisation)";
+                    commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = entraineur.Nom;
+                    commande.Parameters.Add("@prenom", SqlDbType.NVarChar, 80).Value = entraineur.Prenom;
+                    commande.Parameters.Add("@date", SqlDbType.Date).Value = entraineur.DateNaissance;
+                    commande.Parameters.Add("@civilite", SqlDbType.NVarChar, 20).Value = entraineur.Civilite;
+                    commande.Parameters.Add("@localisation", SqlDbType.NVarChar, 80).Value = entraineur.Localisation;
+                    // Lire la première ligne du résultat avec la méthode du cours.
+                    using (SqlDataReader lecteur = commande.ExecuteReader())
+                    {
+                        if (lecteur.Read())
+                        {
+                            return lecteur.GetInt32(0);
+                        }
+                    }
+                    return 0;
+                }
+            }
+            finally
+            {
+                ConnexionBD.GetConnexionBD().CloseConnexion();
+            }
+        }
+
     }
 }

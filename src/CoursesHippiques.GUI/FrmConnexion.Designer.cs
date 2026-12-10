@@ -12,7 +12,7 @@ namespace CoursesHippiques.GUI
         private Button btnConnexion;
         private Label lblMessage;
         private Label logoFranceGalop, titreFranceGalop, sousTitre, piedConnexion;
-        private PanneauBordure carteConnexion;
+        private Panel carteConnexion;
 
         protected override void Dispose(bool disposing)
         {
@@ -20,6 +20,8 @@ namespace CoursesHippiques.GUI
             base.Dispose(disposing);
         }
 
+        // REPERE A57 - Crée les contrôles, règle leur présentation et relie les événements aux méthodes.
+        // Ce fichier concerne l’interface ; il ne doit contenir aucune requête SQL.
         private void InitializeComponent()
         {
             SuspendLayout();
@@ -31,7 +33,7 @@ namespace CoursesHippiques.GUI
             titreFranceGalop.TextAlign = ContentAlignment.MiddleCenter; titreFranceGalop.ForeColor = ThemeFranceGalop.Marine;
             sousTitre = ThemeFranceGalop.Libelle("Application de gestion des courses hippiques",0,138,600,26,14);
             sousTitre.TextAlign = ContentAlignment.MiddleCenter; sousTitre.ForeColor = ThemeFranceGalop.Secondaire;
-            carteConnexion = new PanneauBordure { Size = new Size(504,274), Fond = ThemeFranceGalop.Panneau,
+            carteConnexion = new Panel { Size = new Size(504,274), BorderStyle = BorderStyle.FixedSingle,
                 BackColor = ThemeFranceGalop.Panneau };
             carteConnexion.Controls.Add(ThemeFranceGalop.Libelle("Connexion",28,20,400,32,20,true));
             carteConnexion.Controls.Add(ThemeFranceGalop.Libelle("Identifiant",28,72,125,32));
@@ -42,25 +44,34 @@ namespace CoursesHippiques.GUI
             carteConnexion.Controls.Add(ThemeFranceGalop.Encadrer(txtMotDePasse,164,116));
             btnConnexion = ThemeFranceGalop.Bouton("Se connecter",true);
             btnConnexion.Name = "btnConnexion"; btnConnexion.Location = new Point(164,174); btnConnexion.TabIndex = 2;
+            // REPERE A58 - += relie le clic à SeConnecter, située dans FrmConnexion.cs.
             btnConnexion.Click += SeConnecter; carteConnexion.Controls.Add(btnConnexion);
             lblMessage = ThemeFranceGalop.Libelle("",28,162,448,32,12);
             lblMessage.Name = "lblMessage"; lblMessage.Visible = false; lblMessage.Padding = new Padding(8,0,0,0);
-            lblMessage.TextChanged += (s,e) =>
-            {
-                lblMessage.Visible = !string.IsNullOrEmpty(lblMessage.Text);
-                bool attente = lblMessage.Text.Contains("en cours");
-                lblMessage.BackColor = attente ? ThemeFranceGalop.Selection : ColorTranslator.FromHtml("#FFF0F2");
-                lblMessage.ForeColor = attente ? ThemeFranceGalop.Marine : ColorTranslator.FromHtml("#C5364D");
-                btnConnexion.Top = lblMessage.Visible ? 210 : 174;
-            };
+            lblMessage.TextChanged += MessageConnexion_Modifie;
             carteConnexion.Controls.Add(lblMessage);
             piedConnexion = ThemeFranceGalop.Libelle("Gestion des chevaux, des courses et des engagements",0,490,700,28,12);
             piedConnexion.TextAlign = ContentAlignment.MiddleCenter; piedConnexion.ForeColor = ThemeFranceGalop.Secondaire;
             Surface.Controls.AddRange(new Control[] { logoFranceGalop,titreFranceGalop,sousTitre,carteConnexion,piedConnexion });
-            Surface.Resize += (s,e) => PositionnerConnexion();
+            Surface.Resize += Surface_Redimensionnee;
             AcceptButton = btnConnexion; ResumeLayout(false); PositionnerConnexion();
         }
 
+        private void Surface_Redimensionnee(object sender, EventArgs e)
+        {
+            PositionnerConnexion();
+        }
+
+        // REPERE A60 - Affiche ou masque le message et décale le bouton pour éviter un chevauchement.
+        private void MessageConnexion_Modifie(object sender, EventArgs e)
+        {
+            lblMessage.Visible = !string.IsNullOrEmpty(lblMessage.Text);
+            lblMessage.ForeColor = Color.DarkRed;
+            btnConnexion.Top = 174;
+            if (lblMessage.Visible) btnConnexion.Top = 210;
+        }
+
+        // REPERE A59 - Recalcule les positions des éléments quand la fenêtre change de taille.
         private void PositionnerConnexion()
         {
             int centre = Surface.ClientSize.Width / 2;

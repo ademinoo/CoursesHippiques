@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version='1.0' encoding='utf-8'?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="15.0">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -12,26 +12,43 @@
     <LangVersion>7.3</LangVersion>
     <Deterministic>true</Deterministic>
     <FileAlignment>512</FileAlignment>
-
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols><DebugType>full</DebugType><Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath><DefineConstants>DEBUG;TRACE</DefineConstants><WarningLevel>4</WarningLevel>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType><Optimize>true</Optimize><OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants><WarningLevel>4</WarningLevel>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
-  <Reference Include="System.Data" /></ItemGroup>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="VerificateurMotDePasse.cs" />
-  <Compile Include="ErreursApplication.cs" /><Compile Include="AuthentificationService.cs" /><Compile Include="GestionFiches.cs" /><Compile Include="ServicesApplication.cs" /></ItemGroup>
-  <ItemGroup>    <ProjectReference Include="..\CoursesHippiques.BO\CoursesHippiques.BO.csproj"><Project>{7E58E27A-38CB-5BE8-9676-D21BF9C69686}</Project><Name>CoursesHippiques.BO</Name></ProjectReference>
-    <ProjectReference Include="..\CoursesHippiques.DAL\CoursesHippiques.DAL.csproj"><Project>{A3EFC32E-8815-5600-8B05-C7396DB92F9F}</Project><Name>CoursesHippiques.DAL</Name></ProjectReference></ItemGroup>
-
+    <Compile Include="GestionUtilisateurs.cs" />
+    <Compile Include="GestionFiches.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CoursesHippiques.BO\CoursesHippiques.BO.csproj">
+      <Project>{7E58E27A-38CB-5BE8-9676-D21BF9C69686}</Project>
+      <Name>CoursesHippiques.BO</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\CoursesHippiques.DAL\CoursesHippiques.DAL.csproj">
+      <Project>{A3EFC32E-8815-5600-8B05-C7396DB92F9F}</Project>
+      <Name>CoursesHippiques.DAL</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

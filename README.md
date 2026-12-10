@@ -1,82 +1,69 @@
-﻿# Courses hippiques
+﻿# Courses hippiques — groupe 4
 
-Projet C# du groupe 4 : Adem Daouadi, Enzo Belo et Axel Rivas.
+Projet C# Windows Forms de BTS SIO SLAM : Adem Daouadi, Enzo Belo et Axel Rivas.
 
-## Lot Adem du sprint 2
+## Organisation conforme au TP en couches
 
-Fonctions disponibles : authentification PBKDF2, session et déconnexion, consultation des chevaux/entraîneurs, chargement des propriétaires, ajout de cheval et suppression d'entraîneur sans cheval. La consultation du menu sert à rendre les opérations de ce lot accessibles ; les autres opérations CRUD restent à intégrer avec les lots Enzo et Axel.
+| Projet | Role |
+| --- | --- |
+| BO | Classes du domaine : Personne, Utilisateur, SessionUtilisateur, Cheval... |
+| DAL | ConnexionBD et les DAO contenant les requetes SQL parametrees |
+| BLL | GestionUtilisateurs et GestionFiches : actions et controles metier |
+| GUI | Formulaires et controles Windows Forms standards |
 
-Consultant : lecture seule. Gestionnaire et administrateur : ajout de cheval et suppression d'entraîneur autorisée. Les contrôles sont appliqués dans la BLL, même lors d'un appel sans interface. La désactivation d'un compte ou un changement de rôle invalide sa session lors de la prochaine opération métier.
+La GUI reference BO et BLL ; BLL reference BO et DAL ; DAL reference BO. La GUI ne fait aucune requete SQL. La configuration suit le TP : GUI → GestionUtilisateurs.SetchaineConnexion → ConnexionBD.
 
-## Lancement
+Les DAO utilisent ConnexionBD.GetConnexionBD().GetSqlConnexion(), SqlCommand et SqlDataReader. La connexion est fermee dans finally. Les ecritures utilisent des parametres SQL et ExecuteNonQuery pour les modifications/suppressions et ExecuteReader avec Read pour les resultats des SELECT ou des INSERT avec OUTPUT.
 
-1. Ouvrir ce dossier dans VS Code, ou `CoursesHippiques.sln` dans Visual Studio.
-2. Prérequis : Windows, développement Desktop .NET de Visual Studio, targeting pack .NET Framework 4.8, SQL Server 2019 minimum.
-3. La création et le chargement de `courses_hippiques` ont été rapportés sur le poste de recette Windows le 9 décembre 2026 ; cela ne signifie pas que la base existe sur chaque poste. Vérifier son instance locale. Sur un autre poste, suivre `sql/README.md` pour installer une base neuve. Ne pas rejouer le chargement sur une base remplie.
-4. Adapter `src/CoursesHippiques.GUI/App.config` à son instance. La configuration fournie utilise `localhost`, l'authentification Windows, le chiffrement et la confiance dans le certificat SQL local de développement. Elle ne contient pas de mot de passe SQL. Sur un serveur de déploiement, utiliser un certificat validé et adapter cette configuration.
-5. Compiler avec `Ctrl+Maj+B` dans VS Code, puis exécuter la tâche « Lancer CoursesHippiques ». Dans Visual Studio, choisir GUI comme projet de démarrage et utiliser F5.
+## Fonctions disponibles
 
-Comptes fictifs du jeu : `gestionnaire1`, `admin`, `consultant1`. Mot de passe de démonstration : `PpeDemo2026!`. `ancien_user` est inactif et doit être refusé.
+- Adem : connexion, session, droits, consultation chevaux/entraineurs, chargement des proprietaires, ajout de cheval et suppression d'entraineur sans cheval.
+- Axel : modification d'entraineur et suppression de cheval sans engagement.
+- Enzo : ajout d'entraineur et modification de cheval, recuperes depuis GitHub et raccordes a la BLL locale.
 
-### Développement sur macOS avec Rider
+Courses, engagements et resultats restent hors du perimetre implemente. Les entrees du menu sont desactivees. Aucun ecran de gestion des proprietaires ou jockeys n'est demande ; leurs donnees sont dans le jeu d'essai.
 
-Le code peut être modifié sur Mac. Avec Mono/MSBuild et les références .NET Framework 4.8 installés, vérifier la compilation depuis la racine :
+## Installation et lancement
 
-```sh
-msbuild CoursesHippiques.sln /t:Build /p:Configuration=Debug /p:UseSharedCompilation=false /nologo /verbosity:minimal
-```
+1. Utiliser Windows, Visual Studio avec Developpement Desktop .NET et le pack de ciblage .NET Framework 4.8. SQL Server 2019 minimum est requis par le sujet.
+2. Sur un poste neuf, suivre sql/README.md pour creer une base vide et charger le jeu. Ne pas rejouer le chargement sur une base remplie.
+3. Adapter src/CoursesHippiques.GUI/App.config. localhost designe le poste qui lance le programme ; l'authentification SQL utilise ici le compte Windows.
+4. Visual Studio 2026 : ouvrir CoursesHippiques.sln, laisser charger les quatre projets et lancer CoursesHippiques.GUI avec F5. Le fichier .vsconfig declare les composants requis. Ne pas ouvrir seulement un fichier .cs ou une bibliotheque BO/BLL/DAL pour lancer l'application.
+5. VS Code : installer l'extension Microsoft C# recommandee ; Ctrl+Maj+B compile et F5 utilise le debogueur clr. Les outils de compilation Visual Studio restent necessaires pour .NET Framework.
 
-Cette compilation ne valide pas l'exécution de Windows Forms sur macOS. Le concepteur, le lancement de l'interface et la recette SQL sont à vérifier sous Windows. Dans Rider sur Windows, choisir `CoursesHippiques.GUI` comme configuration de lancement ; `Program.Main` ouvre `FrmConnexion`, puis une authentification réussie ouvre `FrmAccueil`.
+Le lancement peut aussi se faire avec scripts/Build.ps1 puis src/CoursesHippiques.GUI/bin/Debug/CoursesHippiques.GUI.exe.
 
-`localhost` désigne la machine qui lance l'application. La connexion fournie utilise l'identité Windows du processus : elle ne connecte pas automatiquement le Mac à la base d'un collègue. Le script `scripts/Build.ps1` et les tâches VS Code fournis ciblent Windows.
+Comptes fictifs : admin, gestionnaire1 et consultant1. Mot de passe de demonstration : PpeDemo2026! Le compte ancien_user est inactif. Le consultant peut lire, mais pas modifier les donnees.
 
-Les annexes SQL des documents Word contiennent une suppression de base et des mots de passe en clair. Pour installer une base neuve, utiliser les scripts du dépôt, qui protègent une base déjà remplie et stockent des hachages. Ne pas exécuter les annexes Word sur une base existante.
-
-## Lot Enzo du sprint 2
-
-Fonctions implémentées : ajout d'entraîneur et modification de cheval, réservés aux gestionnaires et administrateurs. Les droits sont contrôlés dans la BLL à chaque écriture.
-
-Dans la vue Entraîneurs, « Ajouter » ouvre la saisie du nom, prénom, naissance, civilité (M/Mme) et localisation. Les textes sont obligatoires, nettoyés et limités à 80 caractères ; la naissance future est refusée. Le code est généré par SQL Server.
-
-Dans la vue Chevaux, sélectionner une ligne puis « Modifier ». La fiche est préremplie, son code est conservé et les validations de l'ajout restent appliquées. Une référence supprimée ou un cheval supprimé pendant l'édition est signalé sans fermer la saisie. « Annuler » n'écrit rien ; après succès, les listes et les fiches sont actualisées.
-
-Compilation vérifiée sur Mac. La persistance SQL, l'affichage et les parcours utilisateur restent à vérifier sous Windows avec la campagne de recette et les contrôles décrits dans `tests/README.md`.
-
-## Maquette
-
-Les écrans reprennent les exports Figma du groupe : barre marine, navigation latérale, vue liste/fiche, carte de connexion et dialogues. Références et adaptations : `design/README.md`. Les fichiers PNG de référence sont versionnés dans `design/reference/`. Utiliser F5 pour actualiser les listes.
+Les mots de passe SQL restent haches au format PBKDF2 du jeu existant. Ce calcul, isole dans VerificateurMotDePasse, est une adaptation aux specifications du projet et non un exemple fourni dans les TP ADO.NET.
 
 ## Utilisation
 
-Après connexion, le menu présente les chevaux et les entraîneurs. « Ajouter un cheval » ouvre la saisie complète ; choisir explicitement spécialité, sexe, propriétaire et entraîneur, puis enregistrer. L'identifiant est généré par SQL Server et la grille est relue après succès. « Annuler » ferme la saisie sans écriture.
+Apres connexion, selectionner Chevaux ou Entraineurs dans le menu. F5 actualise les listes.
 
-Dans l'onglet Entraîneurs, sélectionner une ligne puis « Supprimer l'entraîneur ». La confirmation sélectionne Non par défaut. Une fiche liée à un cheval reste protégée, y compris par la contrainte SQL si une relation apparaît entre le contrôle et la suppression. Les entraîneurs initiaux sont tous utilisés : le refus est donc normal sur ce jeu. Les tests utilisent une fiche temporaire libre pour vérifier le succès.
+Chevaux : Ajouter ouvre la saisie ; choisir sexe, specialite, proprietaire et entraineur. SQL genere le code. Annuler ne cree aucune ligne. Supprimer demande confirmation et refuse un cheval engage.
 
-Les listes de personnes affichent nom, prénom et code pour distinguer les homonymes. Une personne supprimée avant la sauvegarde entraîne un refus, et la saisie reste disponible. Les naissances futures et les textes obligatoires vides ou trop longs sont refusés. Les valeurs sont normalisées ainsi : Galop → Plat, Obstacles → Obstacle ; Trot reste Trot. Les valeurs du jeu initial sont conservées.
+Entraineurs : Ajouter ouvre une nouvelle fiche ; Modifier ouvre une fiche preremplie. Le code est genere lors de l'ajout et reste en lecture seule en modification. Supprimer refuse une fiche associee a un cheval. Les entraineurs du jeu initial sont utilises : le refus est normal. Un double clic sur un cheval de la fiche entraineur selectionne sa fiche dans la vue Chevaux.
 
-La déconnexion ferme l'accueil et détruit la session. Le mot de passe n'est pas conservé dans la session. Les erreurs techniques sont traduites en messages adaptés ; les traces ne contiennent ni secrets, ni hachages, ni chaînes de connexion. Journal : `%LOCALAPPDATA%\CoursesHippiques\Logs\application.log`.
+Chevaux : Modifier reutilise le formulaire avec les valeurs actuelles, y compris les references proprietaire/entraineur. L'identifiant est conserve. Annuler ne modifie pas la base.
 
-## Architecture
+Les listes sont relues apres une ecriture. La fermeture de l'accueil detruit la session. Les dates s'affichent en JJ/MM/AAAA ; l'age est calcule a partir de la naissance. Les libelles Galop/Obstacles correspondent aux valeurs SQL Plat/Obstacle.
 
-- BO : objets métier, dont Cheval, Utilisateur et SessionUtilisateur.
-- DAL : connexions courtes et requêtes SQL paramétrées. Les lecteurs, commandes et connexions sont libérés avec `using`.
-- BLL : AuthentificationService, GestionFiches et composition ServicesApplication ; validation des données et des droits.
-- GUI : formulaires Windows Forms ; aucun accès direct à la DAL. Les formulaires accueil et ajout utilisent une mise en page construite en C#.
-
-Les projets sont au format .NET Framework classique : chaque nouveau fichier doit être déclaré dans son `.csproj` (automatique via l'ajout de fichier dans Visual Studio).
-
-## Vérification
-
-Exécuter `scripts/Test-Adem.ps1` sur une base de développement chargée. Les tests créent leurs propres fiches temporaires et les nettoient, sans réinitialiser ni supprimer les données de référence. Ils vérifient la base, les règles, les droits et capturent les fenêtres dans `work/recette-adem/`.
-
-Pour les six parcours d'interface additionnels, après compilation du projet de recette :
+## Verification
 
 ```powershell
+.\scripts\Build.ps1
+.\scripts\Build.ps1 -Configuration Release
+.\scripts\Test-Adem.ps1
 & .\tests\CoursesHippiques.Recette\bin\Debug\CoursesHippiques.Recette.exe .\work\recette-adem --interface
 ```
 
-Le bilan de cette campagne couvre le lot Adem implémenté, pas l'intégralité des 64 cas de recette du sprint. L'édition d'entraîneur, la suppression de cheval et la navigation détaillée depuis une fiche entraîneur restent dans les autres lots.
+La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. Apres integration Enzo : 63 controles metier/SQL et 10 parcours d'interface reussis. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
 
-## Git
+## References et explications
 
-Branche de travail : `feature/adem-connexion`. Utiliser VS Code pour revoir les changements, les commits et les push. Les fichiers de compilation, captures et résultats locaux sont ignorés. Les réglages personnels de VS Code ne sont pas inclus automatiquement.
+- docs/Alignement_cours.md : correspondance avec les cours et changements de cette reprise.
+- design/reference et design/README.md : exports de maquette et adaptations.
+- Les validations anterieures sont historiques : les anciens noms ServicesApplication, FabriqueConnexion et AuthentificationService ont ete remplaces dans la reprise du code.
+
+Les projets sont au format classique .NET Framework : chaque nouveau fichier doit etre inclus dans son .csproj. Les caches, compilations et resultats locaux sont ignores par Git. Les fonctions Enzo proviennent du commit 9b3149d, fusionne sur main dans 06660f5 ; leurs appels ont ete adaptes pour conserver l'organisation locale ConnexionBD/GestionUtilisateurs.

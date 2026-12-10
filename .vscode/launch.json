@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Déboguer CoursesHippiques (.NET Framework)",
+      "type": "clr",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/CoursesHippiques.GUI/bin/Debug/CoursesHippiques.GUI.exe",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Compiler CoursesHippiques"
+    }
+  ]
+}

@@ -1,5 +1,10 @@
-Campagne du 10 decembre 2026
+Validation finale avant ouverture dans Visual Studio 2026
 
+Reconstruction via devenv 18.10.3 : 4 projets réussis, 0 échec.
+Compilation Release : réussie.
+
+OK | Enzo : ajout entraîneur sans session refusé
+OK | Enzo : modification cheval sans session refusée
 OK | Lecture sans session refusée
 OK | Ajout sans session refusé
 OK | Suppression sans session refusée
@@ -39,10 +44,16 @@ OK | Axel : validations sans ecriture partielle
 OK | Axel : fiche disparue signalee
 OK | Axel : cheval engage protege
 OK | Axel : suppression cheval libre et repetee
+OK | Enzo : entraîneur persisté avec accents et apostrophes
+OK | Enzo : validations entraîneur sans insertion
+OK | Enzo : modification conserve l'identifiant et persiste tous les champs
+OK | Enzo : modification invalide ne change pas la fiche
 OK | Connexion consultant
 OK | Axel : droits consultant
 OK | Consultant : lecture autorisée
 OK | Consultant : ajout interdit même par BLL
+OK | Enzo : consultant ne peut ajouter un entraîneur
+OK | Enzo : consultant ne peut modifier un cheval
 OK | Consultant : suppression interdite même par BLL
 OK | Déconnexion bloque une ancienne référence de service
 OK | Connexion administrateur avec collation sans casse ni accent
@@ -51,11 +62,11 @@ OK | Échec de connexion détruit la session précédente
 OK | Désactivation en cours de session prise en compte
 OK | Rôle inconnu refusé
 OK | Hachage mal formé refusé
-OK | Panne SQL traduite en erreur applicative
+OK | Panne SQL détectée et configuration restaurée
 OK | Paramètres cryptographiques invalides refusés
 OK | Captures des écrans et masque de mot de passe
 OK | Nettoyage : effectifs initiaux conservés dans les 7 tables
-55/55 contrôles réussis ; 0 échec(s).
+63/63 contrôles réussis ; 0 échec(s).
 
 
 OK | Interface : champs vides signalés sans connexion
@@ -66,4 +77,6 @@ OK | Maquette : fiche entraîneur, chevaux liés et double clic vers la fiche ch
 OK | Maquette : confirmation avec annulation par défaut
 OK | Axel interface : prechargement, annulation et sauvegarde entraineur
 OK | Axel interface : annulation puis confirmation suppression cheval
-8/8 contrôles interface réussis.
+OK | Enzo interface : ajout entraineur, annulation puis persistance
+OK | Enzo interface : modification cheval prechargee, annulation puis sauvegarde
+10/10 contrôles interface réussis.

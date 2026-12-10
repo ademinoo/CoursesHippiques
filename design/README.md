@@ -1,5 +1,7 @@
 ﻿# Maquette France Galop
 
+Depuis la reprise fondée sur les cours, les formulaires utilisent des contrôles WinForms standards. Les dessins personnalisés et la barre de fenêtre simulée ont été retirés. La palette, le bandeau marine et la disposition liste/fiche restent présents. Les paragraphes suivants décrivent la référence initiale ; pour le code actuel, voir ../docs/Alignement_cours.md.
+
 Référence : planche du groupe 4, fichier Figma `W2wU5K7W4bqRdHgik0Csnt`, page 1. Les neuf exports PNG du fichier Untitled.zip fourni le 9 décembre 2026 sont conservés sans modification dans `design/reference/`.
 
 Écrans appliqués au lot Adem : connexion 1280 × 640, chevaux et entraîneurs en vue liste/fiche, ajout de cheval et dialogues secondaires. Les barres et composants sont dessinés en C# Windows Forms : aucune capture de la maquette n'est utilisée comme fond d'écran interactif.

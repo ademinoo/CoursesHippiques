@@ -1,4 +1,6 @@
-# Vérifications du lot Adem
+﻿# Vérifications du lot Adem
+
+Après la reprise pédagogique, les scénarios appellent directement GestionUtilisateurs et GestionFiches. La panne SQL est vérifiée par SqlException ; sa présentation relève de ErreursInterface. La recette reste un outil de développement séparé du code applicatif simplifié de src.
 
 La campagne principale est un programme de recette C# ciblant .NET Framework 4.8, sans paquet de test à télécharger. Elle appelle les véritables services BLL et DAO sur SQL Server local. Elle exige le jeu fourni ; elle ne crée pas ni ne réinitialise la base.
 
@@ -13,18 +15,3 @@ Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplac
 ## Extension lot Axel - 10 decembre 2026
 
 La recette inclut la modification d'entraineur, les validations et droits, la suppression d'un cheval libre et le refus pour un cheval engage. Total : 55 controles metier et 8 parcours avec --interface. Les donnees temporaires sont nettoyees.
-
-## Vérifications du lot Enzo
-
-La campagne principale inclut l'ajout d'entraîneur (persistance, accents, apostrophes, validations sans insertion), la modification de cheval (identifiant conservé, tous les champs et références, refus sans modification) et le refus des écritures pour le consultant. Elle utilise les mêmes fiches temporaires et le même nettoyage que la campagne Adem. Les tests SQL doivent être exécutés sur Windows avec une base de développement chargée.
-
-Contrôle sans SQL ni interface, également exécutable sur Mac avec Mono :
-
-```sh
-msbuild tests/CoursesHippiques.Recette/CoursesHippiques.Recette.csproj /p:Configuration=Debug /p:UseSharedCompilation=false /nologo /verbosity:minimal
-mono tests/CoursesHippiques.Recette/bin/Debug/CoursesHippiques.Recette.exe --sans-base
-```
-
-Ce contrôle vérifie que les deux nouvelles méthodes BLL refusent les écritures sans session avant tout accès SQL.
-
-Recette manuelle sous Windows : se connecter comme gestionnaire, ajouter un entraîneur, vérifier les champs dans la liste, puis annuler un second ajout et vérifier l'absence de nouvelle ligne. Modifier tous les champs d'un cheval, notamment ses références, vérifier la fiche après relecture puis après reconnexion. Annuler une modification et vérifier que les anciennes valeurs restent présentes. Essayer des champs vides, trop longs, une naissance future et des références supprimées pendant la saisie. Répéter avec le compte administrateur. Comme consultant, vérifier que les boutons Ajouter et Modifier sont désactivés dans les vues concernées. Fermer puis rouvrir l'édition avant l'enregistrement ne doit pas écrire de données.

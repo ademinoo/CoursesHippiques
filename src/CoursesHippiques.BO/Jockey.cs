@@ -1,8 +1,10 @@
-using System;
+﻿using System;
 
 namespace CoursesHippiques.BO
 {
-    public sealed class Jockey : Personne
+    // REPERE A09 - Objet métier : hérite des données communes de Personne.
+    // Le constructeur appelle base(...) ; il ne fait aucune requête SQL.
+    public class Jockey : Personne
     {
 
 

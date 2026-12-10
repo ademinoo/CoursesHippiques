@@ -1,5 +1,7 @@
 ﻿# Validation du lot Adem du sprint 2
 
+Campagne historique : après la reprise pédagogique, voir Alignement_cours.md et les résultats du 10 décembre pour le code actuel.
+
 Campagne du 9 décembre 2026 sur `localhost`, base `courses_hippiques`, application .NET Framework 4.8. Les deux scripts fournis ont été exécutés sur une base neuve avant la campagne.
 
 ## Résultats
