@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using CoursesHippiques.BO;
@@ -122,25 +122,31 @@ namespace CoursesHippiques.DAL
             SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
             try
             {
-                using (SqlCommand commande = connexion.CreateCommand())
+                using (SqlCommand commande = new SqlCommand())
                 {
+                    commande.Connection = connexion;
+                    commande.CommandType = CommandType.Text;
                     commande.CommandText = @"INSERT INTO dbo.entraineur
-                    (nom_entraineur,prenom_entraineur,date_nais_entraineur,civilite_entraineur,localisation_entraineur)
-                    OUTPUT INSERTED.id_entraineur VALUES (@nom,@prenom,@date,@civilite,@localisation)";
-                    commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = entraineur.Nom;
-                    commande.Parameters.Add("@prenom", SqlDbType.NVarChar, 80).Value = entraineur.Prenom;
-                    commande.Parameters.Add("@date", SqlDbType.Date).Value = entraineur.DateNaissance;
-                    commande.Parameters.Add("@civilite", SqlDbType.NVarChar, 20).Value = entraineur.Civilite;
-                    commande.Parameters.Add("@localisation", SqlDbType.NVarChar, 80).Value = entraineur.Localisation;
-                    // Lire la première ligne du résultat avec la méthode du cours.
+                        (nom_entraineur,prenom_entraineur,date_nais_entraineur,civilite_entraineur,localisation_entraineur)
+                        OUTPUT INSERTED.id_entraineur VALUES (@nom,@prenom,@date,@civilite,@localisation)";
+                    // Les parametres transportent les valeurs saisies (TP ADO.NET).
+                    commande.Parameters.Add(new SqlParameter("@nom", SqlDbType.NVarChar, 80));
+                    commande.Parameters["@nom"].Value = entraineur.Nom;
+                    commande.Parameters.Add(new SqlParameter("@prenom", SqlDbType.NVarChar, 80));
+                    commande.Parameters["@prenom"].Value = entraineur.Prenom;
+                    commande.Parameters.Add(new SqlParameter("@date", SqlDbType.Date));
+                    commande.Parameters["@date"].Value = entraineur.DateNaissance;
+                    commande.Parameters.Add(new SqlParameter("@civilite", SqlDbType.NVarChar, 20));
+                    commande.Parameters["@civilite"].Value = entraineur.Civilite;
+                    commande.Parameters.Add(new SqlParameter("@localisation", SqlDbType.NVarChar, 80));
+                    commande.Parameters["@localisation"].Value = entraineur.Localisation;
+                    // OUTPUT renvoie le code de la ligne qui vient d etre ajoutee.
                     using (SqlDataReader lecteur = commande.ExecuteReader())
                     {
-                        if (lecteur.Read())
-                        {
-                            return lecteur.GetInt32(0);
-                        }
+                        lecteur.Read();
+                        int code = lecteur.GetInt32(0);
+                        return code;
                     }
-                    return 0;
                 }
             }
             finally

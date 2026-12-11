@@ -6,8 +6,6 @@ using CoursesHippiques.BO;
 
 namespace CoursesHippiques.GUI
 {
-    // Ajout (lot Enzo) et modification (lot Axel) d un entraineur.
-    // Cette fenetre transmet les donnees a GestionFiches, qui les controle avant le SQL.
     public sealed class FrmEntraineur : FrmFranceGalop
     {
         private readonly TextBox nom = new TextBox { MaxLength = 80 };
@@ -26,7 +24,6 @@ namespace CoursesHippiques.GUI
         private bool enregistrementEnCours;
         private int idModifie;
 
-        // Construit les champs et relie le bouton Enregistrer a son action.
         public FrmEntraineur()
         {
             Titrer("Ajouter — Entraîneurs", false);
@@ -52,7 +49,6 @@ namespace CoursesHippiques.GUI
             enregistrer.Click += Enregistrer;
         }
 
-        // Reutilise les champs de l ajout pour modifier une fiche existante.
         public FrmEntraineur(Entraineur entraineur) : this()
         {
             if (entraineur == null)
@@ -80,38 +76,57 @@ namespace CoursesHippiques.GUI
             Surface.Controls.Add(ThemeFranceGalop.Encadrer(controle, 184, y, 312, 32));
         }
 
-        // Recupere la saisie et demande son enregistrement au service metier.
+        // Lit la saisie et demande son enregistrement.
         private void Enregistrer(object sender, EventArgs e)
         {
-            // Evite deux enregistrements si on clique plusieurs fois.
+            // Evite un double enregistrement.
             if (enregistrementEnCours)
-                return;
-            if (civilite.SelectedItem == null)
             {
-                DialogueFranceGalop.Informer(this, "Saisie incomplète", "Choisis une civilité.", true);
                 return;
             }
-            var entraineur = new Entraineur(idModifie, nom.Text, prenom.Text, naissance.Value,
-                civilite.SelectedItem.ToString(), localisation.Text);
+            if (civilite.SelectedItem == null)
+            {
+                DialogueFranceGalop.Informer(this,"Saisie incomplète","Choisis une civilité.",true);
+                return;
+            }
+            // Regroupe les valeurs saisies dans un objet Entraineur.
+            Entraineur entraineur = new Entraineur(idModifie,nom.Text,prenom.Text,naissance.Value,
+                civilite.SelectedItem.ToString(),localisation.Text);
             enregistrementEnCours = true;
-            enregistrer.Enabled = annuler.Enabled = false;
+            enregistrer.Enabled = false;
+            annuler.Enabled = false;
             try
             {
-                // Enregistre selon le mode du formulaire.
+                // Enzo : demande l ajout a la BLL.
                 if (idModifie == 0)
                 {
                     int id = GestionFiches.AjouterEntraineur(entraineur);
-                    DialogueFranceGalop.Informer(this, "Ajout effectué", "L'entraîneur a été enregistré sous le code " + id + ".");
+                    DialogueFranceGalop.Informer(this,"Ajout effectué","L'entraîneur a été enregistré sous le code " + id + ".");
                 }
                 else
                 {
                     GestionFiches.ModifierEntraineur(entraineur);
                 }
+                // Ferme la saisie et demande l actualisation de la liste.
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (Exception erreur) { ErreursInterface.Afficher(this, erreur); }
-            finally { enregistrementEnCours = false; enregistrer.Enabled = annuler.Enabled = true; }
+            catch (Exception erreur)
+            {
+                ErreursInterface.Afficher(this, erreur);
+            }
+            finally
+            {
+                enregistrementEnCours = false;
+                enregistrer.Enabled = true;
+                annuler.Enabled = true;
+            }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (enregistrementEnCours && DialogResult != DialogResult.OK) e.Cancel = true;
+            base.OnFormClosing(e);
         }
 
     }

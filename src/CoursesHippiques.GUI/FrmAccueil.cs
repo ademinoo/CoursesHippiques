@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -31,8 +31,6 @@ namespace CoursesHippiques.GUI
         private List<Cheval> chevaux = new List<Cheval>();
         private List<Entraineur> entraineurs = new List<Entraineur>();
 
-        // REPERE A61 - COMMUN - Construit la navigation, les grilles, la fiche et les boutons.
-        // Les données SQL seront chargées à l’événement Shown, pas pendant cette construction.
         public FrmAccueil()
         {
             Titrer("Chevaux");
@@ -122,8 +120,6 @@ namespace CoursesHippiques.GUI
             Disposer();
         }
 
-        // REPERE A62 - Fabrique un bouton du menu et lui associe une méthode de clic.
-        // Ce raccourci évite de répéter les mêmes propriétés visuelles.
         private Button Navigation(string texte, int y, bool active, EventHandler action)
         {
             Button bouton = new Button
@@ -140,7 +136,6 @@ namespace CoursesHippiques.GUI
                 bouton.Click += action;
             return bouton;
         }
-        // REPERE A63 - Crée une ligne de fiche en lecture seule : Label, TextBox et cadre Panel.
         private TextBox AjouterChamp(string nom, int ligne)
         {
             Label label = ThemeFranceGalop.Libelle(nom, 0, 36 + ligne * 36, 135, 32);
@@ -195,7 +190,6 @@ namespace CoursesHippiques.GUI
                 Actualiser();
         }
 
-        // REPERE A64 - Lors de l’affichage réel, vérifie la session, applique les droits et charge les listes.
         private void Accueil_Affiche(object sender, EventArgs e)
         {
             if (DesignMode)
@@ -212,7 +206,6 @@ namespace CoursesHippiques.GUI
             catch (Exception erreur) { TraiterErreur(erreur); }
         }
 
-        // REPERE A65 - Ajuste les tailles et positions de la liste, de la fiche et des boutons.
         private void Disposer()
         {
             int largeurListe = Math.Max(360, contenu.Width - 540);
@@ -226,7 +219,6 @@ namespace CoursesHippiques.GUI
             modifier.Location = new Point(fin - 248, contenu.Height - 54);
             ajouter.Location = new Point(fin - 376, contenu.Height - 54);
         }
-        // REPERE A66 - Bascule entre Chevaux et Entraîneurs ; recrée les champs adaptés à la vue.
         private void ChangerVue(bool cheval)
         {
             vueChevaux = cheval;
@@ -290,8 +282,6 @@ namespace CoursesHippiques.GUI
                 cadreListe.Controls.Add(grilleEntraineurs);
             AfficherSelection();
         }
-        // REPERE A67 - Copie les propriétés de l’objet sélectionné dans les TextBox de la fiche.
-        // La liste des chevaux d’un entraîneur est filtrée avec une boucle foreach.
         private void AfficherSelection()
         {
             if (champs.Count == 0)
@@ -363,7 +353,7 @@ namespace CoursesHippiques.GUI
                 selection.Text = "Sélection : " + entraineur.Prenom + " " + entraineur.Nom;
             }
         }
-        // REPERE A68 - Relit les listes via la BLL et les affecte à DataSource pour actualiser les grilles.
+        // Recharge les listes apres un enregistrement.
         private void Actualiser()
         {
             try
@@ -379,15 +369,13 @@ namespace CoursesHippiques.GUI
             }
             catch (Exception erreur) { TraiterErreur(erreur); }
         }
-        // REPERE A69 - Affiche le refus ; ferme l’accueil si la session n’est plus valide.
         private void TraiterErreur(Exception erreur)
         {
             ErreursInterface.Afficher(this, erreur);
             if (erreur is UnauthorizedAccessException && GestionUtilisateurs.SessionCourante == null)
                 Close();
         }
-        // REPERE A70 - PARTAGÉ - En vue Chevaux : ouvre l’ajout d’Adem.
-        // En vue Entraîneurs : ouvre l’ajout d’Enzo. OK entraîne le rechargement des listes.
+        // Ouvre la saisie : entraineur pour Enzo, cheval pour Adem.
         private void AjouterCheval(object sender, EventArgs e)
         {
             try
@@ -395,16 +383,23 @@ namespace CoursesHippiques.GUI
                 GestionUtilisateurs.ExigerAcces(true);
                 Form fenetre;
                 if (vueChevaux)
+                {
                     fenetre = new FrmCheval();
+                }
                 else
+                {
                     fenetre = new FrmEntraineur();
+                }
+
                 using (fenetre)
                 {
                     if (fenetre.ShowDialog(this) == DialogResult.OK)
+                    {
                         Actualiser();
+                    }
                 }
             }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            catch(Exception erreur) { TraiterErreur(erreur); }
         }
         private void ModifierSelection(object sender, EventArgs e)
         {
@@ -414,25 +409,39 @@ namespace CoursesHippiques.GUI
                 ModifierEntraineur(sender, e);
         }
 
+        // Enzo : ouvre le cheval selectionne et actualise apres modification.
         private void ModifierCheval(object sender, EventArgs e)
         {
-            if (!vueChevaux)
+            if (vueChevaux == false)
+            {
                 return;
-            Cheval cheval = grilleChevaux.CurrentRow == null ? null : grilleChevaux.CurrentRow.DataBoundItem as Cheval;
-            if (cheval == null)
+            }
+            if (grilleChevaux.CurrentRow == null)
+            {
                 return;
+            }
+
+            // La ligne et la liste des chevaux ont le meme ordre.
+            int numeroLigne = grilleChevaux.CurrentRow.Index;
+            Cheval cheval = chevaux[numeroLigne];
+
             try
             {
                 GestionUtilisateurs.ExigerAcces(true);
                 using (FrmCheval fenetre = new FrmCheval(cheval))
+                {
                     if (fenetre.ShowDialog(this) == DialogResult.OK)
+                    {
                         Actualiser();
+                    }
+                }
             }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            catch (Exception erreur)
+            {
+                TraiterErreur(erreur);
+            }
         }
 
-        // REPERE A71 - PARTAGÉ - Branche Entraîneurs : suppression d’Adem.
-        // Branche Chevaux : suppression d’Axel. La confirmation seule ne suffit pas : la BLL recontrôle.
         private void SupprimerSelection(object sender, EventArgs e)
         {
             if (vueChevaux)
@@ -502,7 +511,6 @@ namespace CoursesHippiques.GUI
             catch (Exception erreur) { TraiterErreur(erreur); }
         }
 
-        // REPERE A72 - Un double clic sur un cheval lié bascule vers la vue Chevaux et sélectionne sa fiche.
         private void OuvrirCheval(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)

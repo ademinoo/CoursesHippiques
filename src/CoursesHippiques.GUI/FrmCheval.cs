@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -9,8 +9,6 @@ namespace CoursesHippiques.GUI
 {
     public class FrmCheval : FrmFranceGalop
     {
-        // REPERE A73 - Contrôles du formulaire : TextBox pour les textes, ComboBox pour les choix.
-        // readonly empêche de remplacer la référence du contrôle ; sa propriété Text reste modifiable.
 
         private readonly TextBox nom = Champ(80), couleur = Champ(20), pere = Champ(80), mere = Champ(80);
         private readonly DateTimePicker naissance = new DateTimePicker
@@ -26,12 +24,11 @@ namespace CoursesHippiques.GUI
         private readonly Button enregistrer = ThemeFranceGalop.Bouton("Enregistrer", true);
         private readonly Button annuler = ThemeFranceGalop.Bouton("Annuler");
         private Label age;
-        // REPERE A74 - PARTAGÉ - null : création d’un cheval (Adem).
-        // Un objet existant : modification du cheval (Enzo).
         private Cheval chevalModifie;
+        private bool enregistrementEnCours;
+        private List<Reference> listeProprietaires = new List<Reference>();
+        private List<Reference> listeEntraineurs = new List<Reference>();
 
-        // REPERE A75 - ADEM - Construit le formulaire d’ajout et relie les événements aux méthodes.
-        // Le code SQL reste dans la DAL, pas dans la création des contrôles.
         public FrmCheval()
         {
             Titrer("Ajouter — Chevaux", false);
@@ -72,56 +69,56 @@ namespace CoursesHippiques.GUI
             Shown += Formulaire_Affiche;
         }
 
-        // REPERE E05 - ENZO - Réutilise le formulaire et le préremplit pour une modification.
-        // : this() exécute d’abord le constructeur sans paramètre.
+        // Enzo : remplit les champs avec les valeurs du cheval choisi.
         public FrmCheval(Cheval cheval) : this()
         {
-            if (cheval == null)
-                throw new ArgumentNullException(nameof(cheval));
+            if (cheval == null) throw new ArgumentNullException(nameof(cheval));
             chevalModifie = cheval;
-            Titrer("Modifier — Chevaux", false);
+            Titrer("Modifier — Chevaux",false);
             foreach (Control controle in Surface.Controls)
-                if (controle is Label && controle.Text == "Nouvelle fiche")
-                    controle.Text = "Modifier la fiche";
-            // Le code reste visible mais ne peut pas etre modifie.
+                if (controle is Label && controle.Text == "Nouvelle fiche") controle.Text = "Modifier la fiche";
             foreach (Control controle in Surface.Controls)
                 foreach (Control enfant in controle.Controls)
-                    if (enfant is TextBox && enfant.Text == "Automatique")
-                        enfant.Text = cheval.Id.ToString();
+                    if (enfant is TextBox && enfant.Text == "Automatique") enfant.Text = cheval.Id.ToString();
             foreach (Control controle in Surface.Controls)
-                if (controle is Label && controle.Text.StartsWith("Code attribué"))
-                    controle.Text = "Le code du cheval est conservé.";
+                if (controle is Label && controle.Text.StartsWith("Code attribué")) controle.Text = "Le code du cheval est conservé.";
             nom.Text = cheval.Nom;
             couleur.Text = cheval.Couleur;
             pere.Text = cheval.NomPere;
             mere.Text = cheval.NomMere;
             naissance.MinDate = DateTimePicker.MinimumDateTime;
-            if (cheval.DateNaissance > naissance.MaxDate)
-                naissance.MaxDate = cheval.DateNaissance;
+            if (cheval.DateNaissance > naissance.MaxDate) naissance.MaxDate = cheval.DateNaissance;
             naissance.Value = cheval.DateNaissance;
             sexe.SelectedItem = cheval.Sexe;
-            specialite.SelectedItem = cheval.Specialite == "Plat" ? "Galop"
-                : cheval.Specialite == "Obstacle" ? "Obstacles" : cheval.Specialite;
+            // Retrouve la specialite du cheval dans les choix proposes.
+            if (cheval.Specialite == "Plat")
+            {
+                specialite.SelectedItem = "Galop";
+            }
+            else if (cheval.Specialite == "Obstacle")
+            {
+                specialite.SelectedItem = "Obstacles";
+            }
+            else
+            {
+                specialite.SelectedItem = cheval.Specialite;
+            }
         }
 
-        // REPERE A76 - Place le libellé et le contrôle de saisie sur une ligne du formulaire.
         private void AjouterLigne(string titre, Control controle, int y, bool grise = false)
         {
             Surface.Controls.Add(ThemeFranceGalop.Libelle(titre, 24, y, 150, 32));
             Surface.Controls.Add(ThemeFranceGalop.Encadrer(controle, 184, y, 312, 32, grise));
         }
 
-        // REPERE A77 - Crée une TextBox dont MaxLength limite la saisie. La BLL revérifie cette limite.
         private static TextBox Champ(int maximum)
         {
             return new TextBox { MaxLength = maximum, Width = 370 };
         }
-        // REPERE A78 - Crée une liste fermée : on choisit une valeur existante au lieu de taper librement.
         private static ComboBox Choix()
         {
             return new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 370 };
         }
-        // REPERE A79 - Met à jour l’âge affiché après un changement de date de naissance.
         private void Naissance_Modifiee(object sender, EventArgs e)
         {
             int ans = DateTime.Today.Year - naissance.Value.Year;
@@ -130,82 +127,148 @@ namespace CoursesHippiques.GUI
             age.Text = ans + " ans";
         }
 
-        // REPERE A80 - L’événement Shown déclenche le chargement des propriétaires et entraîneurs.
         private void Formulaire_Affiche(object sender, EventArgs e)
         {
             ChargerReferences();
         }
 
-        // REPERE A81 - ADEM - Récupère les personnes via la BLL et les affecte aux ComboBox.
-        // DisplayMember choisit le texte affiché ; ValueMember choisit la clé récupérée.
+        private sealed class Reference
+        {
+            public int Id { get; set; }
+            public string Libelle { get; set; }
+        }
+
+        // Charge les proprietaires et les entraineurs depuis la BLL.
         private void ChargerReferences()
         {
             try
             {
                 GestionUtilisateurs.ExigerAcces(true);
-                List<Proprietaire> proprietaires = GestionFiches.ListerProprietaires();
-                List<Entraineur> entraineurs = GestionFiches.ListerEntraineurs();
-                // REPERE A83 - Les listes affichent Libelle mais gardent Id.
-                // Un propriétaire homonyme est donc identifié par sa clé, pas par son nom.
-                proprietaire.DisplayMember = "Libelle";
-                entraineur.DisplayMember = "Libelle";
-                proprietaire.ValueMember = "Id";
-                entraineur.ValueMember = "Id";
-                proprietaire.DataSource = proprietaires;
-                entraineur.DataSource = entraineurs;
+                List<Reference> proprietaires = new List<Reference>();
+                foreach (Proprietaire personne in GestionFiches.ListerProprietaires())
+                {
+                    Reference choix = new Reference();
+                    choix.Id = personne.Id;
+                    choix.Libelle = personne.Prenom + " " + personne.Nom + " (#" + personne.Id + ")";
+                    proprietaires.Add(choix);
+                }
+                List<Reference> entraineurs = new List<Reference>();
+                foreach (Entraineur personne in GestionFiches.ListerEntraineurs())
+                {
+                    Reference choix = new Reference();
+                    choix.Id = personne.Id;
+                    choix.Libelle = personne.Prenom + " " + personne.Nom + " (#" + personne.Id + ")";
+                    entraineurs.Add(choix);
+                }
+                listeProprietaires = proprietaires;
+                listeEntraineurs = entraineurs;
+                proprietaire.Items.Clear();
+                entraineur.Items.Clear();
+
+                // Ajoute les noms dans le meme ordre que les listes.
+                for (int i = 0; i < listeProprietaires.Count; i++)
+                {
+                    proprietaire.Items.Add(listeProprietaires[i].Libelle);
+                }
+                for (int i = 0; i < listeEntraineurs.Count; i++)
+                {
+                    entraineur.Items.Add(listeEntraineurs[i].Libelle);
+                }
+
                 proprietaire.SelectedIndex = -1;
                 entraineur.SelectedIndex = -1;
                 if (chevalModifie != null)
                 {
-                    proprietaire.SelectedValue = chevalModifie.IdProprietaire;
-                    entraineur.SelectedValue = chevalModifie.IdEntraineur;
+                    // Retrouve la position des personnes du cheval dans les listes.
+                    for (int i = 0; i < listeProprietaires.Count; i++)
+                    {
+                        if (listeProprietaires[i].Id == chevalModifie.IdProprietaire)
+                        {
+                            proprietaire.SelectedIndex = i;
+                        }
+                    }
+                    for (int i = 0; i < listeEntraineurs.Count; i++)
+                    {
+                        if (listeEntraineurs[i].Id == chevalModifie.IdEntraineur)
+                        {
+                            entraineur.SelectedIndex = i;
+                        }
+                    }
                 }
                 if (proprietaires.Count == 0 || entraineurs.Count == 0)
                 {
                     enregistrer.Enabled = false;
-                    DialogueFranceGalop.Informer(this, "Ajout impossible", "Un propriétaire et un entraîneur doivent exister avant l'ajout d'un cheval.");
+                    DialogueFranceGalop.Informer(this,"Ajout impossible","Un propriétaire et un entraîneur doivent exister avant l'ajout d'un cheval.");
                 }
             }
             catch (Exception erreur) { enregistrer.Enabled = false; ErreursInterface.Afficher(this, erreur); }
         }
 
-        // REPERE A82 - PARTAGÉ - Construit le BO depuis les champs du formulaire.
-        // Sans cheval existant : ajout d’Adem ; sinon : modification d’Enzo.
+        // Recupere les nouvelles valeurs et demande leur enregistrement.
         private void Enregistrer(object sender, EventArgs e)
         {
+            if (enregistrementEnCours)
+            {
+                return;
+            }
             if (proprietaire.SelectedItem == null || entraineur.SelectedItem == null
                 || sexe.SelectedItem == null || specialite.SelectedItem == null)
             {
-                DialogueFranceGalop.Informer(this, "Saisie incomplète", "Choisis la spécialité, le sexe, le propriétaire et l'entraîneur.", true);
+                DialogueFranceGalop.Informer(this,"Saisie incomplète","Choisis la spécialité, le sexe, le propriétaire et l'entraîneur.",true);
                 return;
             }
-            int code = 0;
+            // Garde le meme identifiant pour modifier le bon cheval.
+            int codeCheval = 0;
             if (chevalModifie != null)
-                code = chevalModifie.Id;
-            // REPERE A84 - L’ordre des paramètres correspond au constructeur de BO/Cheval.cs.
-            // SelectedValue est converti en int car les clés SQL sont des entiers.
-            Cheval cheval = new Cheval(code, nom.Text, naissance.Value, couleur.Text,
+            {
+                codeCheval = chevalModifie.Id;
+            }
+
+            // SelectedIndex donne la position du choix dans la liste.
+            int positionProprietaire = proprietaire.SelectedIndex;
+            int positionEntraineur = entraineur.SelectedIndex;
+            int codeProprietaire = listeProprietaires[positionProprietaire].Id;
+            int codeEntraineur = listeEntraineurs[positionEntraineur].Id;
+
+            Cheval cheval = new Cheval(codeCheval, nom.Text, naissance.Value, couleur.Text,
                 specialite.SelectedItem.ToString(), pere.Text, mere.Text, sexe.SelectedItem.ToString(),
-                (int)proprietaire.SelectedValue, (int)entraineur.SelectedValue);
+                codeProprietaire, codeEntraineur);
+            enregistrementEnCours = true;
             enregistrer.Enabled = false;
+            annuler.Enabled = false;
             try
             {
                 if (chevalModifie == null)
                 {
-                    // REPERE A85 - ADEM - La BLL valide puis insère. L’entier renvoyé est le code créé par SQL Server.
                     int id = GestionFiches.AjouterCheval(cheval);
-                    DialogueFranceGalop.Informer(this, "Ajout effectué", "Le cheval a été enregistré sous le code " + id + ".");
+                    DialogueFranceGalop.Informer(this,"Ajout effectué","Le cheval a été enregistré sous le code " + id + ".");
                 }
                 else
                 {
+                    // Enzo : transmet les modifications a la BLL.
                     GestionFiches.ModifierCheval(cheval);
-                    DialogueFranceGalop.Informer(this, "Modification effectuée", "Le cheval a été modifié.");
+                    DialogueFranceGalop.Informer(this,"Modification effectuée","Le cheval a été modifié.");
                 }
+                // Ferme la saisie et demande l actualisation de la liste.
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (Exception erreur) { ErreursInterface.Afficher(this, erreur); }
-            finally { enregistrer.Enabled = true; }
+            catch (Exception erreur)
+            {
+                ErreursInterface.Afficher(this, erreur);
+            }
+            finally
+            {
+                enregistrementEnCours = false;
+                enregistrer.Enabled = true;
+                annuler.Enabled = true;
+            }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (enregistrementEnCours && DialogResult != DialogResult.OK) e.Cancel = true;
+            base.OnFormClosing(e);
         }
 
     }

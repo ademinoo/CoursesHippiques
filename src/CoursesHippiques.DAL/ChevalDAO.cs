@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using CoursesHippiques.BO;
@@ -128,23 +128,39 @@ namespace CoursesHippiques.DAL
             SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
             try
             {
-                using (SqlCommand commande = connexion.CreateCommand())
+                using (SqlCommand commande = new SqlCommand())
                 {
+                    commande.Connection = connexion;
+                    commande.CommandType = CommandType.Text;
                     commande.CommandText = @"UPDATE dbo.cheval SET nom_cheval=@nom,
-                    date_nais_cheval=@date,couleur_cheval=@couleur,specialite_cheval=@specialite,
-                    nom_pere_cheval=@pere,nom_mere_cheval=@mere,sexe_cheval=@sexe,
-                    id_proprietaire=@proprietaire,id_entraineur=@entraineur WHERE id_cheval=@id";
-                    commande.Parameters.Add("@id", SqlDbType.Int).Value = cheval.Id;
-                    commande.Parameters.Add("@nom", SqlDbType.NVarChar, 80).Value = cheval.Nom;
-                    commande.Parameters.Add("@date", SqlDbType.Date).Value = cheval.DateNaissance;
-                    commande.Parameters.Add("@couleur", SqlDbType.NVarChar, 20).Value = cheval.Couleur;
-                    commande.Parameters.Add("@specialite", SqlDbType.NVarChar, 20).Value = cheval.Specialite;
-                    commande.Parameters.Add("@pere", SqlDbType.NVarChar, 80).Value = cheval.NomPere;
-                    commande.Parameters.Add("@mere", SqlDbType.NVarChar, 80).Value = cheval.NomMere;
-                    commande.Parameters.Add("@sexe", SqlDbType.NVarChar, 20).Value = cheval.Sexe;
-                    commande.Parameters.Add("@proprietaire", SqlDbType.Int).Value = cheval.IdProprietaire;
-                    commande.Parameters.Add("@entraineur", SqlDbType.Int).Value = cheval.IdEntraineur;
-                    return commande.ExecuteNonQuery();
+                        date_nais_cheval=@date,couleur_cheval=@couleur,specialite_cheval=@specialite,
+                        nom_pere_cheval=@pere,nom_mere_cheval=@mere,sexe_cheval=@sexe,
+                        id_proprietaire=@proprietaire,id_entraineur=@entraineur WHERE id_cheval=@id";
+                    // Le WHERE limite la modification au cheval choisi.
+                    commande.Parameters.Add(new SqlParameter("@id", SqlDbType.Int));
+                    commande.Parameters["@id"].Value = cheval.Id;
+                    // Les parametres transportent les valeurs saisies (TP ADO.NET).
+                    commande.Parameters.Add(new SqlParameter("@nom", SqlDbType.NVarChar, 80));
+                    commande.Parameters["@nom"].Value = cheval.Nom;
+                    commande.Parameters.Add(new SqlParameter("@date", SqlDbType.Date));
+                    commande.Parameters["@date"].Value = cheval.DateNaissance;
+                    commande.Parameters.Add(new SqlParameter("@couleur", SqlDbType.NVarChar, 20));
+                    commande.Parameters["@couleur"].Value = cheval.Couleur;
+                    commande.Parameters.Add(new SqlParameter("@specialite", SqlDbType.NVarChar, 20));
+                    commande.Parameters["@specialite"].Value = cheval.Specialite;
+                    commande.Parameters.Add(new SqlParameter("@pere", SqlDbType.NVarChar, 80));
+                    commande.Parameters["@pere"].Value = cheval.NomPere;
+                    commande.Parameters.Add(new SqlParameter("@mere", SqlDbType.NVarChar, 80));
+                    commande.Parameters["@mere"].Value = cheval.NomMere;
+                    commande.Parameters.Add(new SqlParameter("@sexe", SqlDbType.NVarChar, 20));
+                    commande.Parameters["@sexe"].Value = cheval.Sexe;
+                    commande.Parameters.Add(new SqlParameter("@proprietaire", SqlDbType.Int));
+                    commande.Parameters["@proprietaire"].Value = cheval.IdProprietaire;
+                    commande.Parameters.Add(new SqlParameter("@entraineur", SqlDbType.Int));
+                    commande.Parameters["@entraineur"].Value = cheval.IdEntraineur;
+                    // ExecuteNonQuery renvoie le nombre de lignes modifiees.
+                    int nbLignes = commande.ExecuteNonQuery();
+                    return nbLignes;
                 }
             }
             finally

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using CoursesHippiques.BO;
@@ -158,47 +158,45 @@ namespace CoursesHippiques.BLL
         {
             // Une ecriture exige une session avec le droit de modifier les donnees.
             GestionUtilisateurs.ExigerAcces(true);
-            if (cheval == null)
-                throw new ArgumentException("Renseigne la fiche du cheval.");
-            if (cheval.Id <= 0)
-                throw new ArgumentException("Sélectionne un cheval.");
+            if (cheval == null) throw new ArgumentException("Renseigne la fiche du cheval.");
+            if (cheval.Id <= 0) throw new ArgumentException("Sélectionne un cheval.");
             string specialite = Texte(cheval.Specialite, 20, "La spécialité");
             if (specialite.Equals("Galop", StringComparison.OrdinalIgnoreCase)
-                || specialite.Equals("Plat", StringComparison.OrdinalIgnoreCase))
-                specialite = "Plat";
+                || specialite.Equals("Plat", StringComparison.OrdinalIgnoreCase)) specialite = "Plat";
             else if (specialite.Equals("Obstacles", StringComparison.OrdinalIgnoreCase)
-                || specialite.Equals("Obstacle", StringComparison.OrdinalIgnoreCase))
-                specialite = "Obstacle";
-            else if (specialite.Equals("Trot", StringComparison.OrdinalIgnoreCase))
-                specialite = "Trot";
-            else
-                throw new ArgumentException("Choisis Plat (galop), Obstacle ou Trot.");
+                || specialite.Equals("Obstacle", StringComparison.OrdinalIgnoreCase)) specialite = "Obstacle";
+            else if (specialite.Equals("Trot", StringComparison.OrdinalIgnoreCase)) specialite = "Trot";
+            else throw new ArgumentException("Choisis Plat (galop), Obstacle ou Trot.");
             string sexe = Texte(cheval.Sexe, 20, "Le sexe");
-            if (sexe.Equals("Mâle", StringComparison.OrdinalIgnoreCase))
-                sexe = "Mâle";
-            else if (sexe.Equals("Femelle", StringComparison.OrdinalIgnoreCase))
-                sexe = "Femelle";
-            else
-                throw new ArgumentException("Choisis Mâle ou Femelle.");
+            if (sexe.Equals("Mâle", StringComparison.OrdinalIgnoreCase)) sexe = "Mâle";
+            else if (sexe.Equals("Femelle", StringComparison.OrdinalIgnoreCase)) sexe = "Femelle";
+            else throw new ArgumentException("Choisis Mâle ou Femelle.");
             if (cheval.DateNaissance.Date > DateTime.Today)
                 throw new ArgumentException("La naissance ne peut pas être dans le futur.");
             if (cheval.IdProprietaire <= 0 || cheval.IdEntraineur <= 0)
                 throw new ArgumentException("Choisis un propriétaire et un entraîneur.");
+            // Prepare les donnees nettoyees sans changer le code.
             Cheval valide = new Cheval(cheval.Id, Texte(cheval.Nom, 80, "Le nom"), cheval.DateNaissance,
                 Texte(cheval.Couleur, 20, "La couleur"), specialite,
                 Texte(cheval.NomPere, 80, "Le père"), Texte(cheval.NomMere, 80, "La mère"),
                 sexe, cheval.IdProprietaire, cheval.IdEntraineur);
-            if (!ProprietaireDAO.Existe(valide.IdProprietaire) || !EntraineurDAO.Existe(valide.IdEntraineur))
-                throw new ArgumentException("Une personne sélectionnée n'existe plus. Actualise les listes.");
             try
             {
-                if (ChevalDAO.Modifier(valide) != 1)
+                // Verifie que les personnes choisies existent encore.
+                if (!ProprietaireDAO.Existe(valide.IdProprietaire) || !EntraineurDAO.Existe(valide.IdEntraineur))
+                    throw new ArgumentException("Une personne sélectionnée n'existe plus. Actualise les listes.");
+
+                int nbLignes = ChevalDAO.Modifier(valide);
+                if (nbLignes != 1)
                     throw new ArgumentException("Ce cheval a été supprimé. Actualise la liste.");
             }
             catch (SqlException erreur)
             {
+                // 547 : une personne liee au cheval a ete supprimee entre temps.
                 if (erreur.Number == 547)
                     throw new ArgumentException("Une personne sélectionnée a été supprimée. Actualise les listes.");
+
+                System.Diagnostics.Trace.TraceError("SQL : erreur numéro {0}", erreur.Number);
                 throw;
             }
         }
@@ -208,17 +206,27 @@ namespace CoursesHippiques.BLL
         {
             // Une ecriture exige une session avec le droit de modifier les donnees.
             GestionUtilisateurs.ExigerAcces(true);
-            if (entraineur == null)
-                throw new ArgumentException("Renseigne la fiche de l'entraîneur.");
+            if (entraineur == null) throw new ArgumentException("Renseigne la fiche de l'entraîneur.");
             if (entraineur.DateNaissance.Date > DateTime.Today)
                 throw new ArgumentException("La naissance ne peut pas être dans le futur.");
             string civilite = Texte(entraineur.Civilite, 20, "La civilité");
             if (civilite != "M" && civilite != "Mme")
                 throw new ArgumentException("Choisis M ou Mme.");
+            // Le code 0 indique une nouvelle fiche. SQL cree le vrai code.
             Entraineur valide = new Entraineur(0, Texte(entraineur.Nom, 80, "Le nom"),
                 Texte(entraineur.Prenom, 80, "Le prénom"), entraineur.DateNaissance, civilite,
                 Texte(entraineur.Localisation, 80, "La localisation"));
-            return EntraineurDAO.Ajouter(valide);
+            try
+            {
+                // Transmet la fiche a la DAL et recupere le code cree.
+                int code = EntraineurDAO.Ajouter(valide);
+                return code;
+            }
+            catch (SqlException erreur)
+            {
+                System.Diagnostics.Trace.TraceError("SQL : erreur numéro {0}", erreur.Number);
+                throw;
+            }
         }
 
     }
