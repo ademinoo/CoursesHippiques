@@ -101,6 +101,7 @@ internal static class Program
         }
     }
 
+    // REPERE C06 - RECETTE - Vérifie les écritures et les refus sur des courses temporaires.
     private static void TesterCourses()
     {
         DateTime date = DateTime.Today.AddYears(1);
@@ -168,6 +169,32 @@ internal static class Program
         });
     }
 
+    // Pilote la fenêtre modale ouverte par le vrai bouton de l’accueil.
+    private static void CliquerFicheCourse(Button bouton, Action<FrmCourse> action)
+    {
+        Verifier(bouton.Visible && bouton.Enabled);
+        Exception erreur = null;
+        bool ouverte = false;
+        using (var horloge = new System.Windows.Forms.Timer { Interval = 100 })
+        {
+            horloge.Tick += (s, e) =>
+            {
+                horloge.Stop();
+                var fiche = Application.OpenForms.OfType<FrmCourse>().SingleOrDefault();
+                if (fiche == null) return;
+                ouverte = true;
+                try { action(fiche); }
+                catch (Exception ex) { erreur = ex; }
+                finally { if (fiche.Visible) fiche.Close(); }
+            };
+            horloge.Start();
+            bouton.PerformClick();
+        }
+        if (erreur != null) throw erreur;
+        Verifier(ouverte);
+    }
+
+    // REPERE C07 - RECETTE - Pilote la sélection et les boutons de l’accueil.
     private static void TesterFicheCourse()
     {
         GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
@@ -178,13 +205,28 @@ internal static class Program
             {
                 accueil.Show(); Application.DoEvents();
                 var bouton = Champ<Button>(accueil, "navCourses");
+                var grille = Champ<DataGridView>(accueil, "grilleCourses");
+                var modifier = Champ<Button>(accueil, "modifier");
+                var ajouter = Champ<Button>(accueil, "ajouter");
+                var supprimer = Champ<Button>(accueil, "supprimer");
+                var code = Champ<TextBox>(accueil, "txtCodeCourse");
                 bouton.PerformClick();
-                var menu = Champ<ContextMenuStrip>(accueil, "menuCourses");
-                Verifier(menu.Visible && menu.Items.Count == 3);
-                menu.Close();
-                using (var fiche = new FrmCourse())
+                Verifier(grille.Visible && grille.ReadOnly && grille.Rows.Count == Effectif("course"));
+                Verifier(!supprimer.Visible && Champ<Panel>(accueil, "ficheCourse").Visible);
+                foreach (DataGridViewRow ligne in grille.Rows)
                 {
-                    fiche.Show(); Application.DoEvents();
+                    var course = (Course)ligne.DataBoundItem;
+                    grille.CurrentCell = ligne.Cells[0];
+                    Verifier(code.Text == course.Id.ToString() && modifier.Enabled == !course.ArriveeDefinitive);
+                    if (!course.ArriveeDefinitive) break;
+                }
+                using (var image = new Bitmap(accueil.Width, accueil.Height))
+                {
+                    accueil.DrawToBitmap(image, new Rectangle(0, 0, image.Width, image.Height));
+                    image.Save(Path.Combine(dossier, "accueil-courses.png"));
+                }
+                CliquerFicheCourse(ajouter, fiche =>
+                {
                     Champ<TextBox>(fiche, "libelle").Text = Prefixe;
                     Champ<TextBox>(fiche, "hippodrome").Text = "Deauville";
                     Champ<TextBox>(fiche, "allocation1").Text = "1500,25";
@@ -192,37 +234,36 @@ internal static class Program
                     Champ<ComboBox>(fiche, "sexe").SelectedIndex = 3;
                     SauvegarderInterface(fiche);
                     id = fiche.IdCourse;
-                }
-                Course course = GestionFicheCourse.RechercherCourse(id);
-                Verifier(course.Allocation1 == 1500.25m && course.Allocation2 == 500.05m && course.Sexe == "les deux");
-                using (var fiche = new FrmCourse(course))
+                });
+                Verifier(id > 0 && code.Text == id.ToString());
+                Course ajout = GestionFicheCourse.RechercherCourse(id);
+                Verifier(ajout.Allocation1 == 1500.25m && ajout.Allocation2 == 500.05m && ajout.Sexe == "les deux");
+                CliquerFicheCourse(modifier, fiche =>
                 {
-                    fiche.Show(); Application.DoEvents();
-                    Verifier(Champ<TextBox>(fiche, "code").ReadOnly && Champ<TextBox>(fiche, "libelle").Text == Prefixe);
+                    Verifier(fiche.IdCourse == id && Champ<TextBox>(fiche, "code").ReadOnly);
+                    Verifier(Champ<TextBox>(fiche, "libelle").Text == Prefixe);
                     Champ<TextBox>(fiche, "libelle").Text = "Annulation";
                     ((Button)fiche.CancelButton).PerformClick();
-                    fiche.Close();
-                }
+                });
                 Verifier(GestionFicheCourse.RechercherCourse(id).Libelle == Prefixe);
-                using (var fiche = (FrmCourse)typeof(FrmCourse).GetMethod("ModifierParCode",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null))
+                CliquerFicheCourse(modifier, fiche =>
                 {
-                    fiche.Show(); Application.DoEvents();
-                    Verifier(!Champ<Button>(fiche, "enregistrer").Enabled);
-                    Champ<TextBox>(fiche, "code").Text = id.ToString();
-                    Champ<Button>(fiche, "charger").PerformClick();
                     Verifier(Champ<TextBox>(fiche, "allocation1").Text == "1500,25");
                     Champ<TextBox>(fiche, "libelle").Text = "Prix de la Côte Fleurie";
                     Champ<TextBox>(fiche, "ageMax").Text = "6";
+                    Champ<DateTimePicker>(fiche, "dateCourse").Value = DateTime.Today.AddYears(2);
                     using (var image = new Bitmap(fiche.Width, fiche.Height))
                     {
                         fiche.DrawToBitmap(image, new Rectangle(0, 0, image.Width, image.Height));
                         image.Save(Path.Combine(dossier, "modification-course.png"));
                     }
                     SauvegarderInterface(fiche);
-                }
+                });
                 Course relue = GestionFicheCourse.RechercherCourse(id);
                 Verifier(relue.AgeMax == 6 && relue.Libelle == "Prix de la Côte Fleurie" && relue.Sexe == "les deux");
+                Verifier(code.Text == id.ToString() && Champ<TextBox>(accueil, "txtLibelleCourse").Text == relue.Libelle);
+                Champ<Button>(accueil, "navEntraineurs").PerformClick();
+                Verifier(!grille.Visible && supprimer.Visible && Champ<Panel>(accueil, "ficheEntraineur").Visible);
                 accueil.Close();
             }
         }
@@ -230,6 +271,21 @@ internal static class Program
         {
             if (id > 0) Sql("DELETE dbo.course WHERE id_course=@p0", id);
             GestionUtilisateurs.Deconnecter();
+        }
+    }
+
+    // REPERE C08 - RECETTE - Vérifie la consultation sans droit d’écriture.
+    private static void TesterConsultantCourses()
+    {
+        GestionUtilisateurs.Authentifier("consultant1", "PpeDemo2026!");
+        using (var accueil = new FrmAccueil())
+        {
+            accueil.Show(); Application.DoEvents();
+            Champ<Button>(accueil, "navCourses").PerformClick();
+            Verifier(Champ<DataGridView>(accueil, "grilleCourses").Visible);
+            Verifier(!Champ<Button>(accueil, "ajouter").Enabled && !Champ<Button>(accueil, "modifier").Enabled);
+            Verifier(!Champ<Button>(accueil, "supprimer").Visible);
+            accueil.Close();
         }
     }
 
@@ -455,7 +511,8 @@ internal static class Program
             }
             finally { Sql("DELETE dbo.cheval WHERE id_cheval=@p0",id); GestionUtilisateurs.Deconnecter(); }
         });
-        Cas("Course : menu, ajout, annulation, préremplissage par code et modification", TesterFicheCourse);
+        Cas("Course : navigation, sélection, ajout, annulation et modification", TesterFicheCourse);
+        Cas("Course : consultation sans écriture", TesterConsultantCourses);
         string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles interface réussis.";
         Console.WriteLine(synthese);
         File.WriteAllLines(Path.Combine(dossier, "resultats-interface.txt"), Resultats.Concat(new[] { synthese }));

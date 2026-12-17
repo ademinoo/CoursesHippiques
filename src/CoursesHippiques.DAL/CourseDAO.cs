@@ -8,6 +8,7 @@ namespace CoursesHippiques.DAL
 {
     public class CourseDAO
     {
+        // REPERE E09 - LISTE - Lit les courses dans l’ordre de leur date puis de leur code.
         public static List<Course> Lister()
         {
             List<Course> courses = new List<Course>();
@@ -99,6 +100,7 @@ namespace CoursesHippiques.DAL
             }
         }
 
+        // REPERE C04 - COMMUN - Transmet les limites absentes en NULL et les montants en décimal.
         private static void Parametrer(SqlCommand commande, Course course)
         {
             commande.Parameters.Add("@libelle", SqlDbType.NVarChar, 100).Value = course.Libelle;
@@ -118,6 +120,7 @@ namespace CoursesHippiques.DAL
             }
         }
 
+        // REPERE X09 - AJOUT - OUTPUT INSERTED renvoie le code généré par SQL Server.
         public static int Ajouter(Course course)
         {
             SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
@@ -145,6 +148,7 @@ namespace CoursesHippiques.DAL
             }
         }
 
+        // REPERE A99 - MODIFICATION - Le filtre SQL protège les résultats et les engagements existants.
         public static int Modifier(Course course)
         {
             SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();

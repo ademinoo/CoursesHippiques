@@ -11,6 +11,7 @@ namespace CoursesHippiques.GUI
         public int IdCourse { get; private set; }
         private bool enregistrementEnCours;
 
+        // REPERE X07 - AJOUT - Initialise les valeurs par défaut de la nouvelle fiche.
         public FrmCourse()
         {
             InitializeComponent();
@@ -26,40 +27,7 @@ namespace CoursesHippiques.GUI
             Remplir(course);
         }
 
-        // Accès par code tant que la liste n’est pas raccordée.
-        internal static FrmCourse ModifierParCode()
-        {
-            FrmCourse fiche = new FrmCourse();
-            fiche.Text = fiche.bandeau.Text = "Modifier une course";
-            fiche.titreFiche.Text = "Saisis le code de la course";
-            fiche.code.Clear();
-            fiche.code.ReadOnly = false;
-            fiche.code.TabStop = true;
-            fiche.charger.Visible = true;
-            fiche.saisie.Enabled = false;
-            fiche.enregistrer.Enabled = false;
-            fiche.AcceptButton = fiche.charger;
-            return fiche;
-        }
-
-        private void Charger(object sender, EventArgs e)
-        {
-            try
-            {
-                int id;
-                if (!int.TryParse(code.Text, out id) || id <= 0)
-                    throw new ArgumentException("Indique un code de course positif.");
-                Remplir(GestionFicheCourse.RechercherCourse(id));
-                libelle.Focus();
-            }
-            catch (Exception erreur)
-            {
-                ErreursInterface.Afficher(this, erreur);
-                code.SelectAll();
-                code.Focus();
-            }
-        }
-
+        // REPERE A96 - MODIFICATION - Recopie le code et les valeurs de la course à modifier.
         private void Remplir(Course course)
         {
             IdCourse = course.Id;
@@ -68,7 +36,6 @@ namespace CoursesHippiques.GUI
             code.Text = course.Id.ToString();
             code.ReadOnly = true;
             code.TabStop = false;
-            charger.Visible = false;
             libelle.Text = course.Libelle;
             dateCourse.Value = course.DateCourse;
             hippodrome.Text = course.Hippodrome;
@@ -120,6 +87,7 @@ namespace CoursesHippiques.GUI
             return montant;
         }
 
+        // REPERE C02 - COMMUN - Construit la course puis distingue création et mise à jour par le code.
         private void Enregistrer(object sender, EventArgs e)
         {
             if (enregistrementEnCours || !saisie.Enabled)

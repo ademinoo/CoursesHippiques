@@ -18,12 +18,10 @@ La recette inclut la modification d'entraineur, les validations et droits, la su
 
 ## Sprint 3 - Liste des courses (Enzo)
 
-La campagne SQL controle le refus sans session, le nombre de courses, leur ordre (date puis code) et la lecture par le consultant. Ces nouveaux cas necessitent SQL Server et ne sont pas declares valides avant execution.
-
-Recette Windows : ouvrir Courses depuis l'accueil avec un gestionnaire, un administrateur puis un consultant. Comparer les lignes et les 13 colonnes avec la table SQL, y compris les cinq allocations et les valeurs facultatives NULL (cases vides). Cliquer Actualiser apres un changement en base et verifier le rechargement. Sur une base de test sans course, verifier une grille vide et le compteur a zero. Si SQL devient inaccessible, Actualiser doit vider les anciennes lignes et afficher une erreur. Fermer ramene a l'accueil sans deconnecter la session.
+Les tests vérifient les droits de lecture, le nombre de courses et le tri par date puis par code. Dans la vue Courses, vérifier la grille et la fiche de droite, les cinq allocations et les conditions facultatives. La touche F5 recharge les données. Une erreur de lecture vide les anciennes lignes. La capture est enregistrée dans `work/recette-adem/accueil-courses.png`.
 
 ## Sprint 3 - Ajout et modification d’une course
 
 La campagne métier vérifie la création sans condition, la relecture, les cinq allocations, la modification à code constant, les valeurs invalides, les engagements, l’arrivée définitive et les droits du consultant. Les tests travaillent sur des courses temporaires dans la base de développement.
 
-La campagne interface ouvre le menu Courses et teste la fiche en ajout, en modification directe et par code, avec annulation puis sauvegarde. La capture est enregistrée dans `work/recette-adem/modification-course.png`.
+La campagne interface ouvre la vue Courses, teste les boutons Ajouter et Modifier, vérifie le préremplissage, l’annulation et la sélection après changement de date. Le consultant peut lire sans modifier. La capture est enregistrée dans `work/recette-adem/modification-course.png`.

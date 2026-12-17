@@ -13,11 +13,6 @@ namespace CoursesHippiques.GUI
 
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.listeCourses = new System.Windows.Forms.ToolStripMenuItem();
-            this.menuCourses = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.ajoutCourse = new System.Windows.Forms.ToolStripMenuItem();
-            this.modificationCourse = new System.Windows.Forms.ToolStripMenuItem();
             this.Surface = new System.Windows.Forms.Panel();
             this.bandeau = new System.Windows.Forms.Label();
             this.droite = new System.Windows.Forms.Panel();
@@ -114,6 +109,49 @@ namespace CoursesHippiques.GUI
             this.grilleChevauxEntrainesNom = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.grilleChevauxEntrainesAge = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.grilleChevauxEntrainesSexe = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.ficheCourse = new System.Windows.Forms.Panel();
+            this.titreFicheCourse = new System.Windows.Forms.Label();
+            this.grilleCourses = new System.Windows.Forms.DataGridView();
+            this.grilleCoursesId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.grilleCoursesLibelle = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.grilleCoursesDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.grilleCoursesHippodrome = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblCodeCourse = new System.Windows.Forms.Label();
+            this.cadreTxtCodeCourse = new System.Windows.Forms.Panel();
+            this.txtCodeCourse = new System.Windows.Forms.TextBox();
+            this.lblLibelleCourse = new System.Windows.Forms.Label();
+            this.cadreTxtLibelleCourse = new System.Windows.Forms.Panel();
+            this.txtLibelleCourse = new System.Windows.Forms.TextBox();
+            this.lblDateCourse = new System.Windows.Forms.Label();
+            this.cadreTxtDateCourse = new System.Windows.Forms.Panel();
+            this.txtDateCourse = new System.Windows.Forms.TextBox();
+            this.lblHippodrome = new System.Windows.Forms.Label();
+            this.cadreTxtHippodrome = new System.Windows.Forms.Panel();
+            this.txtHippodrome = new System.Windows.Forms.TextBox();
+            this.lblMaximumChevaux = new System.Windows.Forms.Label();
+            this.cadreTxtMaximumChevaux = new System.Windows.Forms.Panel();
+            this.txtMaximumChevaux = new System.Windows.Forms.TextBox();
+            this.lblAgeMax = new System.Windows.Forms.Label();
+            this.cadreTxtAgeMax = new System.Windows.Forms.Panel();
+            this.txtAgeMax = new System.Windows.Forms.TextBox();
+            this.lblSexeCourse = new System.Windows.Forms.Label();
+            this.cadreTxtSexeCourse = new System.Windows.Forms.Panel();
+            this.txtSexeCourse = new System.Windows.Forms.TextBox();
+            this.lblAllocation1 = new System.Windows.Forms.Label();
+            this.cadreTxtAllocation1 = new System.Windows.Forms.Panel();
+            this.txtAllocation1 = new System.Windows.Forms.TextBox();
+            this.lblAllocation2 = new System.Windows.Forms.Label();
+            this.cadreTxtAllocation2 = new System.Windows.Forms.Panel();
+            this.txtAllocation2 = new System.Windows.Forms.TextBox();
+            this.lblAllocation3 = new System.Windows.Forms.Label();
+            this.cadreTxtAllocation3 = new System.Windows.Forms.Panel();
+            this.txtAllocation3 = new System.Windows.Forms.TextBox();
+            this.lblAllocation4 = new System.Windows.Forms.Label();
+            this.cadreTxtAllocation4 = new System.Windows.Forms.Panel();
+            this.txtAllocation4 = new System.Windows.Forms.TextBox();
+            this.lblAllocation5 = new System.Windows.Forms.Label();
+            this.cadreTxtAllocation5 = new System.Windows.Forms.Panel();
+            this.txtAllocation5 = new System.Windows.Forms.TextBox();
             this.Surface.SuspendLayout();
             this.droite.SuspendLayout();
             this.gauche.SuspendLayout();
@@ -143,6 +181,20 @@ namespace CoursesHippiques.GUI
             ((System.ComponentModel.ISupportInitialize)(this.grilleChevaux)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.grilleEntraineurs)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.grilleChevauxEntraines)).BeginInit();
+            this.ficheCourse.SuspendLayout();
+            this.cadreTxtCodeCourse.SuspendLayout();
+            this.cadreTxtLibelleCourse.SuspendLayout();
+            this.cadreTxtDateCourse.SuspendLayout();
+            this.cadreTxtHippodrome.SuspendLayout();
+            this.cadreTxtMaximumChevaux.SuspendLayout();
+            this.cadreTxtAgeMax.SuspendLayout();
+            this.cadreTxtSexeCourse.SuspendLayout();
+            this.cadreTxtAllocation1.SuspendLayout();
+            this.cadreTxtAllocation2.SuspendLayout();
+            this.cadreTxtAllocation3.SuspendLayout();
+            this.cadreTxtAllocation4.SuspendLayout();
+            this.cadreTxtAllocation5.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grilleCourses)).BeginInit();
             this.SuspendLayout();
             // Surface
             this.Surface.Controls.Add(this.droite);
@@ -226,18 +278,6 @@ namespace CoursesHippiques.GUI
             this.navEntraineurs.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
             this.navEntraineurs.Enabled = true;
             this.navEntraineurs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 222, 236);
-            // menuCourses
-            this.menuCourses.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.listeCourses, this.ajoutCourse, this.modificationCourse });
-            this.menuCourses.Name = "menuCourses";
-            this.listeCourses.Name = "listeCourses";
-            this.listeCourses.Text = "Liste des courses";
-            this.listeCourses.Click += new System.EventHandler(this.ListeCourses_Click);
-            this.ajoutCourse.Name = "ajoutCourse";
-            this.ajoutCourse.Text = "Ajouter une course";
-            this.ajoutCourse.Click += new System.EventHandler(this.AjoutCourse_Click);
-            this.modificationCourse.Name = "modificationCourse";
-            this.modificationCourse.Text = "Modifier par code";
-            this.modificationCourse.Click += new System.EventHandler(this.ModificationCourse_Click);
             this.navCourses.Click += new System.EventHandler(this.Courses_Click);
             // navCourses
             this.navCourses.Location = new System.Drawing.Point(12, 184);
@@ -300,6 +340,7 @@ namespace CoursesHippiques.GUI
             this.contenu.Controls.Add(this.ajouter);
             this.contenu.Controls.Add(this.modifier);
             this.contenu.Controls.Add(this.supprimer);
+            this.contenu.Controls.Add(this.ficheCourse);
             this.contenu.Controls.Add(this.ficheCheval);
             this.contenu.Controls.Add(this.ficheEntraineur);
             this.contenu.Location = new System.Drawing.Point(0, 0);
@@ -372,6 +413,7 @@ namespace CoursesHippiques.GUI
             this.selection.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
             this.selection.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             // cadreListe
+            this.cadreListe.Controls.Add(this.grilleCourses);
             this.cadreListe.Controls.Add(this.grilleChevaux);
             this.cadreListe.Controls.Add(this.grilleEntraineurs);
             this.cadreListe.Location = new System.Drawing.Point(20, 114);
@@ -886,6 +928,378 @@ namespace CoursesHippiques.GUI
             this.indication.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.indication.ForeColor = System.Drawing.Color.FromArgb(97, 114, 138);
             this.indication.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            // ficheCourse
+            this.ficheCourse.Controls.Add(this.titreFicheCourse);
+            this.ficheCourse.Controls.Add(this.lblCodeCourse);
+            this.ficheCourse.Controls.Add(this.cadreTxtCodeCourse);
+            this.ficheCourse.Controls.Add(this.lblLibelleCourse);
+            this.ficheCourse.Controls.Add(this.cadreTxtLibelleCourse);
+            this.ficheCourse.Controls.Add(this.lblDateCourse);
+            this.ficheCourse.Controls.Add(this.cadreTxtDateCourse);
+            this.ficheCourse.Controls.Add(this.lblHippodrome);
+            this.ficheCourse.Controls.Add(this.cadreTxtHippodrome);
+            this.ficheCourse.Controls.Add(this.lblMaximumChevaux);
+            this.ficheCourse.Controls.Add(this.cadreTxtMaximumChevaux);
+            this.ficheCourse.Controls.Add(this.lblAgeMax);
+            this.ficheCourse.Controls.Add(this.cadreTxtAgeMax);
+            this.ficheCourse.Controls.Add(this.lblSexeCourse);
+            this.ficheCourse.Controls.Add(this.cadreTxtSexeCourse);
+            this.ficheCourse.Controls.Add(this.lblAllocation1);
+            this.ficheCourse.Controls.Add(this.cadreTxtAllocation1);
+            this.ficheCourse.Controls.Add(this.lblAllocation2);
+            this.ficheCourse.Controls.Add(this.cadreTxtAllocation2);
+            this.ficheCourse.Controls.Add(this.lblAllocation3);
+            this.ficheCourse.Controls.Add(this.cadreTxtAllocation3);
+            this.ficheCourse.Controls.Add(this.lblAllocation4);
+            this.ficheCourse.Controls.Add(this.cadreTxtAllocation4);
+            this.ficheCourse.Controls.Add(this.lblAllocation5);
+            this.ficheCourse.Controls.Add(this.cadreTxtAllocation5);
+            this.ficheCourse.Location = new System.Drawing.Point(596, 78);
+            this.ficheCourse.Name = "ficheCourse";
+            this.ficheCourse.Size = new System.Drawing.Size(452, 430);
+            this.ficheCourse.TabIndex = 11;
+            this.ficheCourse.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            // titreFicheCourse
+            this.titreFicheCourse.Location = new System.Drawing.Point(0, 0);
+            this.titreFicheCourse.Name = "titreFicheCourse";
+            this.titreFicheCourse.Size = new System.Drawing.Size(452, 28);
+            this.titreFicheCourse.TabIndex = 0;
+            this.titreFicheCourse.Text = "Fiche de la course";
+            this.titreFicheCourse.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.titreFicheCourse.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            // lblCodeCourse
+            this.lblCodeCourse.Location = new System.Drawing.Point(0, 34);
+            this.lblCodeCourse.Name = "lblCodeCourse";
+            this.lblCodeCourse.Size = new System.Drawing.Size(135, 30);
+            this.lblCodeCourse.TabIndex = 1;
+            this.lblCodeCourse.Text = "Code";
+            this.lblCodeCourse.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtCodeCourse
+            this.cadreTxtCodeCourse.Controls.Add(this.txtCodeCourse);
+            this.cadreTxtCodeCourse.Location = new System.Drawing.Point(140, 34);
+            this.cadreTxtCodeCourse.Name = "cadreTxtCodeCourse";
+            this.cadreTxtCodeCourse.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtCodeCourse.TabIndex = 2;
+            this.cadreTxtCodeCourse.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
+            this.cadreTxtCodeCourse.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtCodeCourse.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtCodeCourse
+            this.txtCodeCourse.Location = new System.Drawing.Point(5, 2);
+            this.txtCodeCourse.Name = "txtCodeCourse";
+            this.txtCodeCourse.Size = new System.Drawing.Size(300, 24);
+            this.txtCodeCourse.TabIndex = 0;
+            this.txtCodeCourse.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtCodeCourse.ReadOnly = true;
+            this.txtCodeCourse.TabStop = false;
+            // lblLibelleCourse
+            this.lblLibelleCourse.Location = new System.Drawing.Point(0, 67);
+            this.lblLibelleCourse.Name = "lblLibelleCourse";
+            this.lblLibelleCourse.Size = new System.Drawing.Size(135, 30);
+            this.lblLibelleCourse.TabIndex = 3;
+            this.lblLibelleCourse.Text = "Libellé";
+            this.lblLibelleCourse.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtLibelleCourse
+            this.cadreTxtLibelleCourse.Controls.Add(this.txtLibelleCourse);
+            this.cadreTxtLibelleCourse.Location = new System.Drawing.Point(140, 67);
+            this.cadreTxtLibelleCourse.Name = "cadreTxtLibelleCourse";
+            this.cadreTxtLibelleCourse.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtLibelleCourse.TabIndex = 4;
+            this.cadreTxtLibelleCourse.BackColor = System.Drawing.Color.White;
+            this.cadreTxtLibelleCourse.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtLibelleCourse.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtLibelleCourse
+            this.txtLibelleCourse.Location = new System.Drawing.Point(5, 2);
+            this.txtLibelleCourse.Name = "txtLibelleCourse";
+            this.txtLibelleCourse.Size = new System.Drawing.Size(300, 24);
+            this.txtLibelleCourse.TabIndex = 0;
+            this.txtLibelleCourse.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtLibelleCourse.ReadOnly = true;
+            this.txtLibelleCourse.TabStop = false;
+            // lblDateCourse
+            this.lblDateCourse.Location = new System.Drawing.Point(0, 100);
+            this.lblDateCourse.Name = "lblDateCourse";
+            this.lblDateCourse.Size = new System.Drawing.Size(135, 30);
+            this.lblDateCourse.TabIndex = 5;
+            this.lblDateCourse.Text = "Date";
+            this.lblDateCourse.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtDateCourse
+            this.cadreTxtDateCourse.Controls.Add(this.txtDateCourse);
+            this.cadreTxtDateCourse.Location = new System.Drawing.Point(140, 100);
+            this.cadreTxtDateCourse.Name = "cadreTxtDateCourse";
+            this.cadreTxtDateCourse.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtDateCourse.TabIndex = 6;
+            this.cadreTxtDateCourse.BackColor = System.Drawing.Color.White;
+            this.cadreTxtDateCourse.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtDateCourse.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtDateCourse
+            this.txtDateCourse.Location = new System.Drawing.Point(5, 2);
+            this.txtDateCourse.Name = "txtDateCourse";
+            this.txtDateCourse.Size = new System.Drawing.Size(300, 24);
+            this.txtDateCourse.TabIndex = 0;
+            this.txtDateCourse.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtDateCourse.ReadOnly = true;
+            this.txtDateCourse.TabStop = false;
+            // lblHippodrome
+            this.lblHippodrome.Location = new System.Drawing.Point(0, 133);
+            this.lblHippodrome.Name = "lblHippodrome";
+            this.lblHippodrome.Size = new System.Drawing.Size(135, 30);
+            this.lblHippodrome.TabIndex = 7;
+            this.lblHippodrome.Text = "Hippodrome";
+            this.lblHippodrome.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtHippodrome
+            this.cadreTxtHippodrome.Controls.Add(this.txtHippodrome);
+            this.cadreTxtHippodrome.Location = new System.Drawing.Point(140, 133);
+            this.cadreTxtHippodrome.Name = "cadreTxtHippodrome";
+            this.cadreTxtHippodrome.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtHippodrome.TabIndex = 8;
+            this.cadreTxtHippodrome.BackColor = System.Drawing.Color.White;
+            this.cadreTxtHippodrome.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtHippodrome.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtHippodrome
+            this.txtHippodrome.Location = new System.Drawing.Point(5, 2);
+            this.txtHippodrome.Name = "txtHippodrome";
+            this.txtHippodrome.Size = new System.Drawing.Size(300, 24);
+            this.txtHippodrome.TabIndex = 0;
+            this.txtHippodrome.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtHippodrome.ReadOnly = true;
+            this.txtHippodrome.TabStop = false;
+            // lblMaximumChevaux
+            this.lblMaximumChevaux.Location = new System.Drawing.Point(0, 166);
+            this.lblMaximumChevaux.Name = "lblMaximumChevaux";
+            this.lblMaximumChevaux.Size = new System.Drawing.Size(135, 30);
+            this.lblMaximumChevaux.TabIndex = 9;
+            this.lblMaximumChevaux.Text = "Chevaux max.";
+            this.lblMaximumChevaux.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtMaximumChevaux
+            this.cadreTxtMaximumChevaux.Controls.Add(this.txtMaximumChevaux);
+            this.cadreTxtMaximumChevaux.Location = new System.Drawing.Point(140, 166);
+            this.cadreTxtMaximumChevaux.Name = "cadreTxtMaximumChevaux";
+            this.cadreTxtMaximumChevaux.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtMaximumChevaux.TabIndex = 10;
+            this.cadreTxtMaximumChevaux.BackColor = System.Drawing.Color.White;
+            this.cadreTxtMaximumChevaux.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtMaximumChevaux.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtMaximumChevaux
+            this.txtMaximumChevaux.Location = new System.Drawing.Point(5, 2);
+            this.txtMaximumChevaux.Name = "txtMaximumChevaux";
+            this.txtMaximumChevaux.Size = new System.Drawing.Size(300, 24);
+            this.txtMaximumChevaux.TabIndex = 0;
+            this.txtMaximumChevaux.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtMaximumChevaux.ReadOnly = true;
+            this.txtMaximumChevaux.TabStop = false;
+            // lblAgeMax
+            this.lblAgeMax.Location = new System.Drawing.Point(0, 199);
+            this.lblAgeMax.Name = "lblAgeMax";
+            this.lblAgeMax.Size = new System.Drawing.Size(135, 30);
+            this.lblAgeMax.TabIndex = 11;
+            this.lblAgeMax.Text = "Âge max. (ans)";
+            this.lblAgeMax.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtAgeMax
+            this.cadreTxtAgeMax.Controls.Add(this.txtAgeMax);
+            this.cadreTxtAgeMax.Location = new System.Drawing.Point(140, 199);
+            this.cadreTxtAgeMax.Name = "cadreTxtAgeMax";
+            this.cadreTxtAgeMax.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtAgeMax.TabIndex = 12;
+            this.cadreTxtAgeMax.BackColor = System.Drawing.Color.White;
+            this.cadreTxtAgeMax.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtAgeMax.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtAgeMax
+            this.txtAgeMax.Location = new System.Drawing.Point(5, 2);
+            this.txtAgeMax.Name = "txtAgeMax";
+            this.txtAgeMax.Size = new System.Drawing.Size(300, 24);
+            this.txtAgeMax.TabIndex = 0;
+            this.txtAgeMax.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAgeMax.ReadOnly = true;
+            this.txtAgeMax.TabStop = false;
+            // lblSexeCourse
+            this.lblSexeCourse.Location = new System.Drawing.Point(0, 232);
+            this.lblSexeCourse.Name = "lblSexeCourse";
+            this.lblSexeCourse.Size = new System.Drawing.Size(135, 30);
+            this.lblSexeCourse.TabIndex = 13;
+            this.lblSexeCourse.Text = "Sexe autorisé";
+            this.lblSexeCourse.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtSexeCourse
+            this.cadreTxtSexeCourse.Controls.Add(this.txtSexeCourse);
+            this.cadreTxtSexeCourse.Location = new System.Drawing.Point(140, 232);
+            this.cadreTxtSexeCourse.Name = "cadreTxtSexeCourse";
+            this.cadreTxtSexeCourse.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtSexeCourse.TabIndex = 14;
+            this.cadreTxtSexeCourse.BackColor = System.Drawing.Color.White;
+            this.cadreTxtSexeCourse.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtSexeCourse.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtSexeCourse
+            this.txtSexeCourse.Location = new System.Drawing.Point(5, 2);
+            this.txtSexeCourse.Name = "txtSexeCourse";
+            this.txtSexeCourse.Size = new System.Drawing.Size(300, 24);
+            this.txtSexeCourse.TabIndex = 0;
+            this.txtSexeCourse.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtSexeCourse.ReadOnly = true;
+            this.txtSexeCourse.TabStop = false;
+            // lblAllocation1
+            this.lblAllocation1.Location = new System.Drawing.Point(0, 265);
+            this.lblAllocation1.Name = "lblAllocation1";
+            this.lblAllocation1.Size = new System.Drawing.Size(135, 30);
+            this.lblAllocation1.TabIndex = 15;
+            this.lblAllocation1.Text = "Allocation 1";
+            this.lblAllocation1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtAllocation1
+            this.cadreTxtAllocation1.Controls.Add(this.txtAllocation1);
+            this.cadreTxtAllocation1.Location = new System.Drawing.Point(140, 265);
+            this.cadreTxtAllocation1.Name = "cadreTxtAllocation1";
+            this.cadreTxtAllocation1.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtAllocation1.TabIndex = 16;
+            this.cadreTxtAllocation1.BackColor = System.Drawing.Color.White;
+            this.cadreTxtAllocation1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtAllocation1.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtAllocation1
+            this.txtAllocation1.Location = new System.Drawing.Point(5, 2);
+            this.txtAllocation1.Name = "txtAllocation1";
+            this.txtAllocation1.Size = new System.Drawing.Size(300, 24);
+            this.txtAllocation1.TabIndex = 0;
+            this.txtAllocation1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAllocation1.ReadOnly = true;
+            this.txtAllocation1.TabStop = false;
+            // lblAllocation2
+            this.lblAllocation2.Location = new System.Drawing.Point(0, 298);
+            this.lblAllocation2.Name = "lblAllocation2";
+            this.lblAllocation2.Size = new System.Drawing.Size(135, 30);
+            this.lblAllocation2.TabIndex = 17;
+            this.lblAllocation2.Text = "Allocation 2";
+            this.lblAllocation2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtAllocation2
+            this.cadreTxtAllocation2.Controls.Add(this.txtAllocation2);
+            this.cadreTxtAllocation2.Location = new System.Drawing.Point(140, 298);
+            this.cadreTxtAllocation2.Name = "cadreTxtAllocation2";
+            this.cadreTxtAllocation2.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtAllocation2.TabIndex = 18;
+            this.cadreTxtAllocation2.BackColor = System.Drawing.Color.White;
+            this.cadreTxtAllocation2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtAllocation2.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtAllocation2
+            this.txtAllocation2.Location = new System.Drawing.Point(5, 2);
+            this.txtAllocation2.Name = "txtAllocation2";
+            this.txtAllocation2.Size = new System.Drawing.Size(300, 24);
+            this.txtAllocation2.TabIndex = 0;
+            this.txtAllocation2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAllocation2.ReadOnly = true;
+            this.txtAllocation2.TabStop = false;
+            // lblAllocation3
+            this.lblAllocation3.Location = new System.Drawing.Point(0, 331);
+            this.lblAllocation3.Name = "lblAllocation3";
+            this.lblAllocation3.Size = new System.Drawing.Size(135, 30);
+            this.lblAllocation3.TabIndex = 19;
+            this.lblAllocation3.Text = "Allocation 3";
+            this.lblAllocation3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtAllocation3
+            this.cadreTxtAllocation3.Controls.Add(this.txtAllocation3);
+            this.cadreTxtAllocation3.Location = new System.Drawing.Point(140, 331);
+            this.cadreTxtAllocation3.Name = "cadreTxtAllocation3";
+            this.cadreTxtAllocation3.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtAllocation3.TabIndex = 20;
+            this.cadreTxtAllocation3.BackColor = System.Drawing.Color.White;
+            this.cadreTxtAllocation3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtAllocation3.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtAllocation3
+            this.txtAllocation3.Location = new System.Drawing.Point(5, 2);
+            this.txtAllocation3.Name = "txtAllocation3";
+            this.txtAllocation3.Size = new System.Drawing.Size(300, 24);
+            this.txtAllocation3.TabIndex = 0;
+            this.txtAllocation3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAllocation3.ReadOnly = true;
+            this.txtAllocation3.TabStop = false;
+            // lblAllocation4
+            this.lblAllocation4.Location = new System.Drawing.Point(0, 364);
+            this.lblAllocation4.Name = "lblAllocation4";
+            this.lblAllocation4.Size = new System.Drawing.Size(135, 30);
+            this.lblAllocation4.TabIndex = 21;
+            this.lblAllocation4.Text = "Allocation 4";
+            this.lblAllocation4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtAllocation4
+            this.cadreTxtAllocation4.Controls.Add(this.txtAllocation4);
+            this.cadreTxtAllocation4.Location = new System.Drawing.Point(140, 364);
+            this.cadreTxtAllocation4.Name = "cadreTxtAllocation4";
+            this.cadreTxtAllocation4.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtAllocation4.TabIndex = 22;
+            this.cadreTxtAllocation4.BackColor = System.Drawing.Color.White;
+            this.cadreTxtAllocation4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtAllocation4.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtAllocation4
+            this.txtAllocation4.Location = new System.Drawing.Point(5, 2);
+            this.txtAllocation4.Name = "txtAllocation4";
+            this.txtAllocation4.Size = new System.Drawing.Size(300, 24);
+            this.txtAllocation4.TabIndex = 0;
+            this.txtAllocation4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAllocation4.ReadOnly = true;
+            this.txtAllocation4.TabStop = false;
+            // lblAllocation5
+            this.lblAllocation5.Location = new System.Drawing.Point(0, 397);
+            this.lblAllocation5.Name = "lblAllocation5";
+            this.lblAllocation5.Size = new System.Drawing.Size(135, 30);
+            this.lblAllocation5.TabIndex = 23;
+            this.lblAllocation5.Text = "Allocation 5";
+            this.lblAllocation5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // cadreTxtAllocation5
+            this.cadreTxtAllocation5.Controls.Add(this.txtAllocation5);
+            this.cadreTxtAllocation5.Location = new System.Drawing.Point(140, 397);
+            this.cadreTxtAllocation5.Name = "cadreTxtAllocation5";
+            this.cadreTxtAllocation5.Size = new System.Drawing.Size(312, 30);
+            this.cadreTxtAllocation5.TabIndex = 24;
+            this.cadreTxtAllocation5.BackColor = System.Drawing.Color.White;
+            this.cadreTxtAllocation5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cadreTxtAllocation5.Padding = new System.Windows.Forms.Padding(5, 2, 5, 2);
+            // txtAllocation5
+            this.txtAllocation5.Location = new System.Drawing.Point(5, 2);
+            this.txtAllocation5.Name = "txtAllocation5";
+            this.txtAllocation5.Size = new System.Drawing.Size(300, 24);
+            this.txtAllocation5.TabIndex = 0;
+            this.txtAllocation5.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAllocation5.ReadOnly = true;
+            this.txtAllocation5.TabStop = false;
+            // grilleCourses
+            this.grilleCourses.Location = new System.Drawing.Point(0, 0);
+            this.grilleCourses.Name = "grilleCourses";
+            this.grilleCourses.Size = new System.Drawing.Size(540, 368);
+            this.grilleCourses.TabIndex = 2;
+            this.grilleCourses.AllowUserToAddRows = false;
+            this.grilleCourses.AllowUserToDeleteRows = false;
+            this.grilleCourses.MultiSelect = false;
+            this.grilleCourses.ReadOnly = true;
+            this.grilleCourses.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.grilleCourses.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.grilleCourses.RowHeadersVisible = false;
+            this.grilleCourses.BackgroundColor = System.Drawing.Color.White;
+            this.grilleCourses.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.grilleCourses.EnableHeadersVisualStyles = false;
+            this.grilleCourses.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grilleCourses.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.grilleCoursesId, this.grilleCoursesLibelle, this.grilleCoursesDate, this.grilleCoursesHippodrome });
+            // grilleCoursesId
+            this.grilleCoursesId.Name = "grilleCoursesId";
+            this.grilleCoursesId.HeaderText = "N°";
+            this.grilleCoursesId.DataPropertyName = "Id";
+            this.grilleCoursesId.FillWeight = 43F;
+            this.grilleCoursesId.ReadOnly = true;
+            this.grilleCoursesId.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // grilleCoursesLibelle
+            this.grilleCoursesLibelle.Name = "grilleCoursesLibelle";
+            this.grilleCoursesLibelle.HeaderText = "Libellé";
+            this.grilleCoursesLibelle.DataPropertyName = "Libelle";
+            this.grilleCoursesLibelle.FillWeight = 230F;
+            this.grilleCoursesLibelle.ReadOnly = true;
+            this.grilleCoursesLibelle.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // grilleCoursesDate
+            this.grilleCoursesDate.Name = "grilleCoursesDate";
+            this.grilleCoursesDate.HeaderText = "Date";
+            this.grilleCoursesDate.DataPropertyName = "DateCourse";
+            this.grilleCoursesDate.FillWeight = 104F;
+            this.grilleCoursesDate.ReadOnly = true;
+            this.grilleCoursesDate.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // grilleCoursesHippodrome
+            this.grilleCoursesHippodrome.Name = "grilleCoursesHippodrome";
+            this.grilleCoursesHippodrome.HeaderText = "Hippodrome";
+            this.grilleCoursesHippodrome.DataPropertyName = "Hippodrome";
+            this.grilleCoursesHippodrome.FillWeight = 163F;
+            this.grilleCoursesHippodrome.ReadOnly = true;
+            this.grilleCoursesHippodrome.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             // grilleChevaux
             this.grilleChevaux.Location = new System.Drawing.Point(0, 0);
             this.grilleChevaux.Name = "grilleChevaux";
@@ -1043,9 +1457,10 @@ namespace CoursesHippiques.GUI
             this.navChevaux.Click += new System.EventHandler(this.Chevaux_Click);
             this.navEntraineurs.Click += new System.EventHandler(this.Entraineurs_Click);
             this.deconnexion.Click += new System.EventHandler(this.Deconnexion_Click);
-            this.ajouter.Click += new System.EventHandler(this.AjouterCheval);
+            this.ajouter.Click += new System.EventHandler(this.AjouterSelection);
             this.modifier.Click += new System.EventHandler(this.ModifierSelection);
             this.supprimer.Click += new System.EventHandler(this.SupprimerSelection);
+            this.grilleCourses.CurrentCellChanged += new System.EventHandler(this.Selection_Modifiee);
             this.grilleChevaux.CurrentCellChanged += new System.EventHandler(this.Selection_Modifiee);
             this.grilleEntraineurs.CurrentCellChanged += new System.EventHandler(this.Selection_Modifiee);
             this.grilleChevauxEntraines.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.OuvrirCheval);
@@ -1097,9 +1512,78 @@ namespace CoursesHippiques.GUI
             ((System.ComponentModel.ISupportInitialize)(this.grilleChevaux)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.grilleEntraineurs)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.grilleChevauxEntraines)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grilleCourses)).EndInit();
+            this.cadreTxtAllocation5.ResumeLayout(false);
+            this.cadreTxtAllocation5.PerformLayout();
+            this.cadreTxtAllocation4.ResumeLayout(false);
+            this.cadreTxtAllocation4.PerformLayout();
+            this.cadreTxtAllocation3.ResumeLayout(false);
+            this.cadreTxtAllocation3.PerformLayout();
+            this.cadreTxtAllocation2.ResumeLayout(false);
+            this.cadreTxtAllocation2.PerformLayout();
+            this.cadreTxtAllocation1.ResumeLayout(false);
+            this.cadreTxtAllocation1.PerformLayout();
+            this.cadreTxtSexeCourse.ResumeLayout(false);
+            this.cadreTxtSexeCourse.PerformLayout();
+            this.cadreTxtAgeMax.ResumeLayout(false);
+            this.cadreTxtAgeMax.PerformLayout();
+            this.cadreTxtMaximumChevaux.ResumeLayout(false);
+            this.cadreTxtMaximumChevaux.PerformLayout();
+            this.cadreTxtHippodrome.ResumeLayout(false);
+            this.cadreTxtHippodrome.PerformLayout();
+            this.cadreTxtDateCourse.ResumeLayout(false);
+            this.cadreTxtDateCourse.PerformLayout();
+            this.cadreTxtLibelleCourse.ResumeLayout(false);
+            this.cadreTxtLibelleCourse.PerformLayout();
+            this.cadreTxtCodeCourse.ResumeLayout(false);
+            this.cadreTxtCodeCourse.PerformLayout();
+            this.ficheCourse.ResumeLayout(false);
             this.ResumeLayout(false);
         }
 
+        private System.Windows.Forms.Panel ficheCourse;
+        private System.Windows.Forms.Label titreFicheCourse;
+        private System.Windows.Forms.DataGridView grilleCourses;
+        private System.Windows.Forms.DataGridViewTextBoxColumn grilleCoursesId;
+        private System.Windows.Forms.DataGridViewTextBoxColumn grilleCoursesLibelle;
+        private System.Windows.Forms.DataGridViewTextBoxColumn grilleCoursesDate;
+        private System.Windows.Forms.DataGridViewTextBoxColumn grilleCoursesHippodrome;
+        private System.Windows.Forms.Label lblCodeCourse;
+        private System.Windows.Forms.Panel cadreTxtCodeCourse;
+        private System.Windows.Forms.TextBox txtCodeCourse;
+        private System.Windows.Forms.Label lblLibelleCourse;
+        private System.Windows.Forms.Panel cadreTxtLibelleCourse;
+        private System.Windows.Forms.TextBox txtLibelleCourse;
+        private System.Windows.Forms.Label lblDateCourse;
+        private System.Windows.Forms.Panel cadreTxtDateCourse;
+        private System.Windows.Forms.TextBox txtDateCourse;
+        private System.Windows.Forms.Label lblHippodrome;
+        private System.Windows.Forms.Panel cadreTxtHippodrome;
+        private System.Windows.Forms.TextBox txtHippodrome;
+        private System.Windows.Forms.Label lblMaximumChevaux;
+        private System.Windows.Forms.Panel cadreTxtMaximumChevaux;
+        private System.Windows.Forms.TextBox txtMaximumChevaux;
+        private System.Windows.Forms.Label lblAgeMax;
+        private System.Windows.Forms.Panel cadreTxtAgeMax;
+        private System.Windows.Forms.TextBox txtAgeMax;
+        private System.Windows.Forms.Label lblSexeCourse;
+        private System.Windows.Forms.Panel cadreTxtSexeCourse;
+        private System.Windows.Forms.TextBox txtSexeCourse;
+        private System.Windows.Forms.Label lblAllocation1;
+        private System.Windows.Forms.Panel cadreTxtAllocation1;
+        private System.Windows.Forms.TextBox txtAllocation1;
+        private System.Windows.Forms.Label lblAllocation2;
+        private System.Windows.Forms.Panel cadreTxtAllocation2;
+        private System.Windows.Forms.TextBox txtAllocation2;
+        private System.Windows.Forms.Label lblAllocation3;
+        private System.Windows.Forms.Panel cadreTxtAllocation3;
+        private System.Windows.Forms.TextBox txtAllocation3;
+        private System.Windows.Forms.Label lblAllocation4;
+        private System.Windows.Forms.Panel cadreTxtAllocation4;
+        private System.Windows.Forms.TextBox txtAllocation4;
+        private System.Windows.Forms.Label lblAllocation5;
+        private System.Windows.Forms.Panel cadreTxtAllocation5;
+        private System.Windows.Forms.TextBox txtAllocation5;
         private System.Windows.Forms.Panel Surface;
         private System.Windows.Forms.Label bandeau;
         private System.Windows.Forms.Panel droite;
@@ -1108,10 +1592,6 @@ namespace CoursesHippiques.GUI
         private System.Windows.Forms.Label legende;
         private System.Windows.Forms.Button navChevaux;
         private System.Windows.Forms.Button navEntraineurs;
-        private System.Windows.Forms.ToolStripMenuItem listeCourses;
-        private System.Windows.Forms.ContextMenuStrip menuCourses;
-        private System.Windows.Forms.ToolStripMenuItem ajoutCourse;
-        private System.Windows.Forms.ToolStripMenuItem modificationCourse;
         private System.Windows.Forms.Button navCourses;
         private System.Windows.Forms.Button navEngagements;
         private System.Windows.Forms.Button navResultats;

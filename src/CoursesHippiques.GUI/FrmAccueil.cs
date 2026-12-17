@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Forms;
 using CoursesHippiques.BLL;
 using CoursesHippiques.BO;
@@ -9,69 +10,41 @@ namespace CoursesHippiques.GUI
     public partial class FrmAccueil : Form
     {
         private bool gestion;
-        private bool vueChevaux = true;
+        private enum Vue { Chevaux, Entraineurs, Courses }
+        private Vue vue = Vue.Chevaux;
+        private List<Course> courses = new List<Course>();
         private List<Cheval> chevaux = new List<Cheval>();
         private List<Entraineur> entraineurs = new List<Entraineur>();
 
         public FrmAccueil()
         {
             InitializeComponent();
-            foreach (DataGridView grille in new[] { grilleChevaux, grilleEntraineurs, grilleChevauxEntraines })
+            foreach (DataGridView grille in new[] { grilleChevaux, grilleEntraineurs, grilleChevauxEntraines, grilleCourses })
             {
                 grille.AutoGenerateColumns = false;
                 grille.ColumnHeadersDefaultCellStyle.BackColor = ThemeFranceGalop.Entete;
                 grille.DefaultCellStyle.SelectionBackColor = ThemeFranceGalop.Selection;
                 grille.DefaultCellStyle.SelectionForeColor = ThemeFranceGalop.Texte;
             }
-            ChangerVue(true);
+            grilleCoursesDate.DefaultCellStyle.Format = "dd/MM/yyyy";
+            ChangerVue(Vue.Chevaux);
         }
 
         private void Chevaux_Click(object sender, EventArgs e)
         {
-            ChangerVue(true);
+            ChangerVue(Vue.Chevaux);
         }
 
         private void Entraineurs_Click(object sender, EventArgs e)
         {
-            ChangerVue(false);
+            ChangerVue(Vue.Entraineurs);
         }
 
+        // REPERE E05 - COURSES - Le clic active la vue intégrée puis recharge les données.
         private void Courses_Click(object sender, EventArgs e)
         {
-            menuCourses.Show(navCourses, navCourses.Width, 0);
-        }
-
-        // Enzo : affiche la liste des courses depuis le menu.
-        private void ListeCourses_Click(object sender, EventArgs e)
-        {
-            using (FrmCourses fenetre = new FrmCourses())
-            {
-                fenetre.ShowDialog(this);
-            }
-        }
-
-        private void AjoutCourse_Click(object sender, EventArgs e)
-        {
-            OuvrirFicheCourse(false);
-        }
-
-        private void ModificationCourse_Click(object sender, EventArgs e)
-        {
-            OuvrirFicheCourse(true);
-        }
-
-        private void OuvrirFicheCourse(bool modification)
-        {
-            try
-            {
-                GestionUtilisateurs.ExigerAcces(true);
-                using (FrmCourse fiche = modification ? FrmCourse.ModifierParCode() : new FrmCourse())
-                {
-                    if (fiche.ShowDialog(this) == DialogResult.OK)
-                        statut.Text = "Course n° " + fiche.IdCourse + " enregistrée.";
-                }
-            }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            ChangerVue(Vue.Courses);
+            Actualiser();
         }
 
         private void Deconnexion_Click(object sender, EventArgs e)
@@ -102,51 +75,60 @@ namespace CoursesHippiques.GUI
                 SessionUtilisateur session = GestionUtilisateurs.SessionCourante;
                 gestion = session.Role == "gestionnaire" || session.Role == "administrateur";
                 compte.Text = "Connecté : " + session.Identifiant;
-                ChangerVue(true);
+                ChangerVue(Vue.Chevaux);
                 Actualiser();
             }
             catch (Exception erreur) { TraiterErreur(erreur); }
         }
 
-        private void ChangerVue(bool cheval)
+        // REPERE C01 - COMMUN - Chaque vue associe une grille et une fiche dans le même accueil.
+        private void ChangerVue(Vue nouvelleVue)
         {
-            vueChevaux = cheval;
-            titre.Text = cheval ? "Chevaux" : "Entraîneurs";
+            vue = nouvelleVue;
+            bool cheval = vue == Vue.Chevaux;
+            bool entraineur = vue == Vue.Entraineurs;
+            bool course = vue == Vue.Courses;
+
+            titre.Text = cheval ? "Chevaux" : entraineur ? "Entraîneurs" : "Courses";
             Text = bandeau.Text = "France Galop — " + titre.Text;
-            titreListe.Text = cheval ? "Liste des chevaux" : "Liste des entraîneurs";
+            titreListe.Text = "Liste des " + titre.Text.ToLowerInvariant();
             ficheCheval.Visible = grilleChevaux.Visible = cheval;
-            ficheEntraineur.Visible = grilleEntraineurs.Visible = !cheval;
-            navChevaux.BackColor = ThemeFranceGalop.Panneau;
-            navEntraineurs.BackColor = ThemeFranceGalop.Panneau;
-            if (cheval)
-                navChevaux.BackColor = ThemeFranceGalop.Selection;
-            else
-                navEntraineurs.BackColor = ThemeFranceGalop.Selection;
-            navChevaux.Invalidate();
-            navEntraineurs.Invalidate();
-            navCourses.Enabled = true;
-            ajoutCourse.Enabled = gestion;
-            modificationCourse.Enabled = gestion;
+            ficheEntraineur.Visible = grilleEntraineurs.Visible = entraineur;
+            ficheCourse.Visible = grilleCourses.Visible = course;
+            navChevaux.BackColor = cheval ? ThemeFranceGalop.Selection : ThemeFranceGalop.Panneau;
+            navEntraineurs.BackColor = entraineur ? ThemeFranceGalop.Selection : ThemeFranceGalop.Panneau;
+            navCourses.BackColor = course ? ThemeFranceGalop.Selection : ThemeFranceGalop.Panneau;
+
             ajouter.Enabled = gestion;
-            supprimer.Enabled = gestion;
             modifier.Enabled = gestion;
+            supprimer.Enabled = gestion && !course;
+            supprimer.Visible = !course;
             AfficherSelection();
         }
 
         private void AfficherSelection()
         {
-            Panel fiche = vueChevaux ? ficheCheval : ficheEntraineur;
+            Panel fiche = ficheCheval;
+            if (vue == Vue.Entraineurs)
+                fiche = ficheEntraineur;
+            if (vue == Vue.Courses)
+                fiche = ficheCourse;
             foreach (Control cadre in fiche.Controls)
                 if (cadre is Panel)
                     foreach (Control champ in cadre.Controls)
                         if (champ is TextBox)
                             champ.Text = "";
-            if (vueChevaux)
+            selection.Text = "Aucune sélection";
+            if (vue == Vue.Courses)
+            {
+                AfficherCourse();
+                return;
+            }
+            if (vue == Vue.Chevaux)
                 compteur.Text = chevaux.Count + " chevaux";
             else
                 compteur.Text = entraineurs.Count + " entraîneurs";
-            selection.Text = "Aucune sélection";
-            if (vueChevaux)
+            if (vue == Vue.Chevaux)
             {
                 Cheval cheval = null;
                 if (grilleChevaux.CurrentRow != null)
@@ -206,11 +188,76 @@ namespace CoursesHippiques.GUI
                 selection.Text = "Sélection : " + entraineur.Prenom + " " + entraineur.Nom;
             }
         }
+
+        private Course CourseSelectionnee()
+        {
+            if (grilleCourses.CurrentRow == null)
+                return null;
+            return grilleCourses.CurrentRow.DataBoundItem as Course;
+        }
+
+        // REPERE E06 - LISTE - La ligne sélectionnée fournit les conditions et les cinq allocations.
+        private void AfficherCourse()
+        {
+            compteur.Text = courses.Count + (courses.Count == 1 ? " course" : " courses");
+            Course course = CourseSelectionnee();
+            modifier.Enabled = gestion && course != null && !course.ArriveeDefinitive;
+            titreFicheCourse.Text = "Fiche de la course";
+            if (course == null)
+                return;
+
+            if (course.ArriveeDefinitive)
+                titreFicheCourse.Text += " — Arrivée définitive";
+            txtCodeCourse.Text = course.Id.ToString();
+            txtLibelleCourse.Text = course.Libelle;
+            txtDateCourse.Text = course.DateCourse.ToString("dd/MM/yyyy");
+            txtHippodrome.Text = course.Hippodrome;
+            txtMaximumChevaux.Text = course.MaximumChevaux.HasValue ? course.MaximumChevaux.ToString() : "Sans limite";
+            txtAgeMax.Text = course.AgeMax.HasValue ? course.AgeMax.ToString() : "Sans limite";
+            txtSexeCourse.Text = course.Sexe ?? "Sans condition";
+            CultureInfo francais = CultureInfo.GetCultureInfo("fr-FR");
+            txtAllocation1.Text = course.Allocation1.ToString("C2", francais);
+            txtAllocation2.Text = course.Allocation2.ToString("C2", francais);
+            txtAllocation3.Text = course.Allocation3.ToString("C2", francais);
+            txtAllocation4.Text = course.Allocation4.ToString("C2", francais);
+            txtAllocation5.Text = course.Allocation5.ToString("C2", francais);
+            selection.Text = "Sélection : " + course.Libelle;
+        }
+
+        // Retrouve la course par son code même si sa date a changé son ordre dans la grille.
+        // REPERE A98 - MODIFICATION - Le code reste stable même si le classement par date change.
+        private void SelectionnerCourse(int id)
+        {
+            foreach (DataGridViewRow ligne in grilleCourses.Rows)
+            {
+                Course course = ligne.DataBoundItem as Course;
+                if (course != null && course.Id == id)
+                {
+                    grilleCourses.CurrentCell = ligne.Cells[0];
+                    break;
+                }
+            }
+        }
+
         // Recharge les listes apres un enregistrement.
-        private void Actualiser()
+        private void Actualiser(int idCourse = 0)
         {
             try
             {
+                if (vue == Vue.Courses)
+                {
+                    Course courante = CourseSelectionnee();
+                    if (idCourse == 0 && courante != null)
+                        idCourse = courante.Id;
+                    // REPERE E07 - LISTE - La grille reçoit les objets Course de la BLL.
+                    courses = GestionFicheCourse.ListerCourses();
+                    grilleCourses.DataSource = courses;
+                    if (idCourse > 0)
+                        SelectionnerCourse(idCourse);
+                    AfficherSelection();
+                    statut.Text = "Prêt";
+                    return;
+                }
                 List<Cheval> nouveauxChevaux = GestionFicheCheval.ListerChevaux();
                 List<Entraineur> nouveauxEntraineurs = GestionFicheEntraineur.ListerEntraineurs();
                 chevaux = nouveauxChevaux;
@@ -220,52 +267,85 @@ namespace CoursesHippiques.GUI
                 AfficherSelection();
                 statut.Text = "Prêt";
             }
-            catch (Exception erreur) { TraiterErreur(erreur); }
+            catch (Exception erreur)
+            {
+                if (vue == Vue.Courses)
+                {
+                    courses = new List<Course>();
+                    grilleCourses.DataSource = courses;
+                    AfficherSelection();
+                    statut.Text = "Chargement impossible";
+                }
+                TraiterErreur(erreur);
+            }
         }
+
         private void TraiterErreur(Exception erreur)
         {
             ErreursInterface.Afficher(this, erreur);
             if (erreur is UnauthorizedAccessException && GestionUtilisateurs.SessionCourante == null)
                 Close();
         }
-        // Ouvre la saisie : entraineur pour Enzo, cheval pour Adem.
-        private void AjouterCheval(object sender, EventArgs e)
+        private void AjouterSelection(object sender, EventArgs e)
         {
             try
             {
                 GestionUtilisateurs.ExigerAcces(true);
                 Form fenetre;
-                if (vueChevaux)
-                {
+                if (vue == Vue.Chevaux)
                     fenetre = new FrmCheval();
-                }
-                else
-                {
+                else if (vue == Vue.Entraineurs)
                     fenetre = new FrmEntraineur();
-                }
+                else
+                    // REPERE X06 - AJOUT - Le constructeur sans argument ouvre une fiche vierge.
+                    fenetre = new FrmCourse();
 
                 using (fenetre)
                 {
                     if (fenetre.ShowDialog(this) == DialogResult.OK)
                     {
-                        Actualiser();
+                        if (fenetre is FrmCourse course)
+                            Actualiser(course.IdCourse);
+                        else
+                            Actualiser();
                     }
                 }
             }
-            catch(Exception erreur) { TraiterErreur(erreur); }
+            catch (Exception erreur) { TraiterErreur(erreur); }
         }
+
         private void ModifierSelection(object sender, EventArgs e)
         {
-            if (vueChevaux)
+            if (vue == Vue.Chevaux)
                 ModifierCheval(sender, e);
-            else
+            else if (vue == Vue.Entraineurs)
                 ModifierEntraineur(sender, e);
+            else
+                ModifierCourse();
+        }
+
+        // REPERE A95 - MODIFICATION - Transmet la course sélectionnée au formulaire de saisie.
+        private void ModifierCourse()
+        {
+            Course course = CourseSelectionnee();
+            if (course == null || course.ArriveeDefinitive)
+                return;
+            try
+            {
+                GestionUtilisateurs.ExigerAcces(true);
+                using (FrmCourse fenetre = new FrmCourse(course))
+                {
+                    if (fenetre.ShowDialog(this) == DialogResult.OK)
+                        Actualiser(course.Id);
+                }
+            }
+            catch (Exception erreur) { TraiterErreur(erreur); }
         }
 
         // Enzo : ouvre le cheval selectionne et actualise apres modification.
         private void ModifierCheval(object sender, EventArgs e)
         {
-            if (vueChevaux == false)
+            if (vue != Vue.Chevaux)
             {
                 return;
             }
@@ -297,7 +377,9 @@ namespace CoursesHippiques.GUI
 
         private void SupprimerSelection(object sender, EventArgs e)
         {
-            if (vueChevaux)
+            if (vue == Vue.Courses)
+                return;
+            if (vue == Vue.Chevaux)
             {
                 Cheval cheval = null;
                 if (grilleChevaux.CurrentRow != null)
@@ -342,7 +424,7 @@ namespace CoursesHippiques.GUI
         }
         private void ModifierEntraineur(object sender, EventArgs e)
         {
-            if (vueChevaux)
+            if (vue != Vue.Entraineurs)
                 return;
             Entraineur entraineur = null;
             if (grilleEntraineurs.CurrentRow != null)
@@ -371,7 +453,7 @@ namespace CoursesHippiques.GUI
             Cheval cheval = grilleChevauxEntraines.Rows[e.RowIndex].DataBoundItem as Cheval;
             if (cheval == null)
                 return;
-            ChangerVue(true);
+            ChangerVue(Vue.Chevaux);
             foreach (DataGridViewRow ligne in grilleChevaux.Rows)
                 if (((Cheval)ligne.DataBoundItem).Id == cheval.Id)
                 {

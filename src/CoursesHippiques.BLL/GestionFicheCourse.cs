@@ -7,6 +7,7 @@ namespace CoursesHippiques.BLL
 {
     public class GestionFicheCourse
     {
+        // REPERE E08 - LISTE - Le droit de lecture suffit pour consulter les courses.
         public static List<Course> ListerCourses()
         {
             // Une session est obligatoire. Le consultant peut aussi lire la liste.
@@ -26,6 +27,7 @@ namespace CoursesHippiques.BLL
             return course;
         }
 
+        // REPERE X08 - AJOUT - Une nouvelle course arrive sans code attribué ni résultat.
         public static int AjouterCourse(Course course)
         {
             GestionUtilisateurs.ExigerAcces(true);
@@ -34,6 +36,7 @@ namespace CoursesHippiques.BLL
             return CourseDAO.Ajouter(Valider(course));
         }
 
+        // REPERE A97 - MODIFICATION - Vérifie le droit d’écriture, le code et le nombre de lignes modifiées.
         public static void ModifierCourse(Course course)
         {
             GestionUtilisateurs.ExigerAcces(true);
@@ -44,6 +47,7 @@ namespace CoursesHippiques.BLL
         }
 
         // Les deux modes de saisie appliquent les mêmes règles.
+        // REPERE C03 - COMMUN - Contrôle les textes, les conditions et les montants avant écriture.
         private static Course Valider(Course course)
         {
             if (string.IsNullOrWhiteSpace(course.Libelle) || course.Libelle.Trim().Length > 100)

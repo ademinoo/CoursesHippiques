@@ -2,6 +2,7 @@ using System;
 
 namespace CoursesHippiques.BO
 {
+    // REPERE C05 - COMMUN - Une instance transporte la fiche entre les couches.
     public class Course
     {
         public int Id { get; set; }
