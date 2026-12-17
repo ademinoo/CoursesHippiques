@@ -78,7 +78,7 @@ namespace CoursesHippiques.GUI
             {
                 GestionUtilisateurs.ExigerAcces(true);
                 List<Reference> proprietaires = new List<Reference>();
-                foreach (Proprietaire personne in GestionFicheEntraineur.ListerProprietaires())
+                foreach (Proprietaire personne in GestionFicheCheval.ListerProprietaires())
                 {
                     Reference choix = new Reference();
                     choix.Id = personne.Id;

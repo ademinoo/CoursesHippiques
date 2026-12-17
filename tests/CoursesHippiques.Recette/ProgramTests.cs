@@ -369,7 +369,7 @@ internal static class Program
         Cas("Axel interface : annulation puis confirmation suppression cheval", () =>
         {
             GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
-            var personnes = GestionFicheEntraineur.ListerProprietaires();
+            var personnes = GestionFicheCheval.ListerProprietaires();
             var entraineurs = GestionFicheEntraineur.ListerEntraineurs();
             int id = GestionFicheCheval.AjouterCheval(Cheval(personnes[0].Id, entraineurs[0].Id, Prefixe + " UI"));
             try
@@ -431,7 +431,7 @@ internal static class Program
         Cas("Enzo interface : modification cheval prechargee, annulation puis sauvegarde", () =>
         {
             GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
-            int id = GestionFicheCheval.AjouterCheval(Cheval(GestionFicheEntraineur.ListerProprietaires()[0].Id, GestionFicheEntraineur.ListerEntraineurs()[0].Id));
+            int id = GestionFicheCheval.AjouterCheval(Cheval(GestionFicheCheval.ListerProprietaires()[0].Id, GestionFicheEntraineur.ListerEntraineurs()[0].Id));
             try
             {
                 var original = GestionFicheCheval.ListerChevaux().Single(x => x.Id == id);
@@ -576,7 +576,7 @@ internal static class Program
             Cas("DAO utilisateur : inconnu retourne null", () => Verifier(UtilisateurDAO.RechercherParIdentifiant(Prefixe + "inconnu") == null));
             Cas("Liste des propriétaires et homonymes distincts", () =>
             {
-                var personnes = GestionFicheEntraineur.ListerProprietaires();
+                var personnes = GestionFicheCheval.ListerProprietaires();
                 Verifier(personnes.Count == avant[0] + 2 && personnes.Any(p => p.Id == proprietaire) && personnes.Any(p => p.Id == proprietaireBis));
             });
             Cas("Listes chevaux et entraîneurs", () => Verifier(GestionFicheCheval.ListerChevaux().Count == avant[3] && GestionFicheEntraineur.ListerEntraineurs().Count == avant[1] + 2));
@@ -666,7 +666,7 @@ internal static class Program
                 Refus<UnauthorizedAccessException>(() => GestionFicheCourse.AjouterCourse(null));
                 Refus<UnauthorizedAccessException>(() => GestionFicheCourse.ModifierCourse(null));
             });
-            Cas("Consultant : lecture autorisée", () => Verifier(GestionFicheEntraineur.ListerProprietaires().Count > 0));
+            Cas("Consultant : lecture autorisée", () => Verifier(GestionFicheCheval.ListerProprietaires().Count > 0));
             Cas("Consultant : ajout interdit même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire,entraineur))));
             Cas("Enzo : consultant ne peut ajouter un entraîneur", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.AjouterEntraineur(null)));
             Cas("Enzo : consultant ne peut modifier un cheval", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ModifierCheval(null)));

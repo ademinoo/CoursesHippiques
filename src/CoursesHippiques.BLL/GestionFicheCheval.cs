@@ -8,6 +8,13 @@ namespace CoursesHippiques.BLL
 {
     public class GestionFicheCheval
     {
+        // REPERE A45 - ADEM - Vérifie le droit de lecture puis demande les propriétaires à la DAL.
+        public static List<Proprietaire> ListerProprietaires()
+        {
+            GestionUtilisateurs.ExigerAcces(false);
+            return ProprietaireDAO.Lister();
+        }
+
         // REPERE A47 - COMMUN - Vérifie le droit de lecture puis demande les chevaux à la DAL.
         public static List<Cheval> ListerChevaux()
         {
