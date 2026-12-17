@@ -25,7 +25,7 @@ Le cours présente une organisation ; ce n'est pas une obligation de reproduire 
 - `FabriqueConnexion` est remplacée par `ConnexionBD`, sur l'organisation du TP. Chaque DAO ferme la connexion dans finally, y compris si une requête échoue.
 - `AuthentificationService` est remplacé par `GestionUtilisateurs`, avec méthodes statiques comme `GestionUtilisateurs` dans le TP.
 - `ServicesApplication` est supprimé : aucun objet de composition ou ensemble de DAO n'est passé aux constructeurs des formulaires.
-- `GestionFiches` appelle directement `ChevalDAO`, `EntraineurDAO` et `ProprietaireDAO`.
+- Sur `main`, `GestionFicheCheval` gère les chevaux et `GestionFicheEntraineur` gère les entraîneurs ainsi que la lecture des propriétaires. `GestionFicheCourse` gère les courses.
 - Les exceptions personnalisées et le wrapper générique `AccesDonnees.Executer` sont retirés. Les contrôles utilisent ArgumentException/UnauthorizedAccessException et les erreurs SQL sont affichées sobrement par la GUI.
 - Les événements utilisent des méthodes nommées. Les fonctions anonymes, LINQ, dictionnaires et appels async/await ont été retirés du code applicatif.
 - Les types des variables sont explicites, les instructions réparties sur plusieurs lignes, les fichiers projets remis en forme.
@@ -41,8 +41,8 @@ Le code applicatif simplifié est dans `src`. Le programme de recette dans `test
 3. DAL/UtilisateurDAO : SELECT paramétré sur l'identifiant ; ExecuteReader lit la ligne et construit un Utilisateur, ou renvoie null.
 4. BLL/GestionUtilisateurs : vérifie les saisies, le compte actif, le rôle et le hachage ; crée la session. ExigerAcces vérifie lecture ou écriture. Deconnecter vide la session.
 5. DAL/ProprietaireDAO : retourne une List<Proprietaire>. La ComboBox affiche Libelle et conserve Id comme SelectedValue.
-6. BLL/GestionFiches.AjouterCheval : vérifie les champs et les références, puis appelle ChevalDAO.Ajouter. Le code est généré par SQL Server et renvoyé par OUTPUT INSERTED.
-7. BLL/GestionFiches.SupprimerEntraineur : vérifie les droits et l'absence de chevaux, puis appelle le DELETE paramétré. La clé étrangère SQL protège également l'association.
+6. BLL/GestionFicheCheval.AjouterCheval : vérifie les champs et les références, puis appelle ChevalDAO.Ajouter. Le code est généré par SQL Server et renvoyé par OUTPUT INSERTED.
+7. BLL/GestionFicheEntraineur.SupprimerEntraineur : vérifie les droits et l'absence de chevaux, puis appelle le DELETE paramétré. La clé étrangère SQL protège également l'association.
 8. GUI : FrmConnexion, FrmAccueil et FrmCheval relient les saisies et événements aux méthodes BLL, sans requête SQL dans les formulaires.
 
 ## Exemple Adem à présenter
@@ -50,7 +50,7 @@ Le code applicatif simplifié est dans `src`. Le programme de recette dans `test
 ```text
 Clic sur Enregistrer dans FrmCheval
   → création d'un objet Cheval avec les champs saisis
-  → GestionFiches.AjouterCheval(cheval)
+  → GestionFicheCheval.AjouterCheval(cheval)
   → contrôles des droits, des valeurs et des références
   → ChevalDAO.Ajouter(cheval)
   → INSERT paramétré dans SQL Server
@@ -68,4 +68,6 @@ Les rôles, comptes actifs et protections des relations viennent des spécificat
 
 L'exécution est désormais synchrone, comme les exemples des TP. Une connexion SQL ou le calcul du hachage peut bloquer brièvement la fenêtre ; aucun traitement en arrière-plan n'est introduit.
 
-Ce guide reste consacré au lot Adem. Le lot Enzo a ensuite été récupéré sur GitHub (commit 9b3149d, fusion 06660f5) : ajout d'entraîneur et modification de cheval. Ses appels ont été raccordés à l'organisation locale sans changer le schéma SQL. Aucun commit ni push des adaptations locales n'a été effectué.
+Ce guide reste consacré au lot Adem. Le lot Enzo a ensuite été récupéré sur GitHub (commit 9b3149d, fusion 06660f5) : ajout d'entraîneur et modification de cheval. Ses appels ont été raccordés à l'organisation locale sans changer le schéma SQL.
+
+[Guide des trois lots et des corrections du sprint 3](Guide-equipe-Sprints-2-3.pdf)

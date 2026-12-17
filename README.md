@@ -2,6 +2,8 @@
 
 Projet C# Windows Forms de BTS SIO SLAM : Adem Daouadi, Enzo Belo et Axel Rivas.
 
+[Guide de l’équipe pour les sprints 2 et 3 (PDF)](docs/Guide-equipe-Sprints-2-3.pdf) · Fiches individuelles, repères cliquables, démonstrations et tests.
+
 ## Organisation conforme au TP en couches
 
 | Projet | Role |
