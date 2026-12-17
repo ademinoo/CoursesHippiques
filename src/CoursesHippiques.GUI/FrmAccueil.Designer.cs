@@ -13,6 +13,9 @@ namespace CoursesHippiques.GUI
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.menuCourses = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.ajoutCourse = new System.Windows.Forms.ToolStripMenuItem();
             this.Surface = new System.Windows.Forms.Panel();
             this.bandeau = new System.Windows.Forms.Label();
             this.droite = new System.Windows.Forms.Panel();
@@ -221,6 +224,13 @@ namespace CoursesHippiques.GUI
             this.navEntraineurs.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
             this.navEntraineurs.Enabled = true;
             this.navEntraineurs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 222, 236);
+            // menuCourses
+            this.menuCourses.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.ajoutCourse });
+            this.menuCourses.Name = "menuCourses";
+            this.ajoutCourse.Name = "ajoutCourse";
+            this.ajoutCourse.Text = "Ajouter une course";
+            this.ajoutCourse.Click += new System.EventHandler(this.AjoutCourse_Click);
+            this.navCourses.Click += new System.EventHandler(this.Courses_Click);
             // navCourses
             this.navCourses.Location = new System.Drawing.Point(12, 184);
             this.navCourses.Name = "navCourses";
@@ -230,7 +240,6 @@ namespace CoursesHippiques.GUI
             this.navCourses.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.navCourses.UseVisualStyleBackColor = false;
             this.navCourses.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
-            this.navCourses.Enabled = false;
             this.navCourses.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 222, 236);
             // navEngagements
             this.navEngagements.Location = new System.Drawing.Point(12, 228);
@@ -1091,6 +1100,8 @@ namespace CoursesHippiques.GUI
         private System.Windows.Forms.Label legende;
         private System.Windows.Forms.Button navChevaux;
         private System.Windows.Forms.Button navEntraineurs;
+        private System.Windows.Forms.ContextMenuStrip menuCourses;
+        private System.Windows.Forms.ToolStripMenuItem ajoutCourse;
         private System.Windows.Forms.Button navCourses;
         private System.Windows.Forms.Button navEngagements;
         private System.Windows.Forms.Button navResultats;

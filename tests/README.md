@@ -1,6 +1,6 @@
 ﻿# Vérifications du lot Adem
 
-Après la reprise pédagogique, les scénarios appellent directement GestionUtilisateurs et GestionFiches. La panne SQL est vérifiée par SqlException ; sa présentation relève de ErreursInterface. La recette reste un outil de développement séparé du code applicatif simplifié de src.
+Après la reprise pédagogique, les scénarios appellent directement GestionUtilisateurs, GestionFicheCheval, GestionFicheEntraineur et GestionFicheCourse. La panne SQL est vérifiée par SqlException ; sa présentation relève de ErreursInterface. La recette reste un outil de développement séparé du code applicatif simplifié de src.
 
 La campagne principale est un programme de recette C# ciblant .NET Framework 4.8, sans paquet de test à télécharger. Elle appelle les véritables services BLL et DAO sur SQL Server local. Elle exige le jeu fourni ; elle ne crée pas ni ne réinitialise la base.
 
@@ -15,3 +15,7 @@ Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplac
 ## Extension lot Axel - 10 decembre 2026
 
 La recette inclut la modification d'entraineur, les validations et droits, la suppression d'un cheval libre et le refus pour un cheval engage. Total : 55 controles metier et 8 parcours avec --interface. Les donnees temporaires sont nettoyees.
+
+## Sprint 3 - Ajout d’une course
+
+La recette vérifie la saisie, le code automatique, la relecture, les conditions facultatives, les allocations et les droits du consultant. Les courses temporaires sont supprimées après le test.

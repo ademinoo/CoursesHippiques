@@ -101,6 +101,75 @@ internal static class Program
         }
     }
 
+    private static void TesterCourses()
+    {
+        DateTime date = DateTime.Today.AddYears(1);
+        Cas("Course : ajout et relecture par code", () =>
+        {
+            int id = GestionFicheCourse.AjouterCourse(new Course(0, " " + Prefixe + " ", date,
+                " Saint-Cloud ", null, null, null, 123.45m, 100, 50, 20, 0));
+            try
+            {
+                Course ajout = GestionFicheCourse.RechercherCourse(id);
+                Verifier(ajout.Libelle == Prefixe && ajout.Hippodrome == "Saint-Cloud" &&
+                    ajout.DateCourse == date && ajout.MaximumChevaux == null && ajout.AgeMax == null &&
+                    ajout.Sexe == null && ajout.Allocation1 == 123.45m && !ajout.ArriveeDefinitive);
+            }
+            finally { Sql("DELETE dbo.course WHERE id_course=@p0", id); }
+        });
+        Cas("Course : saisies incorrectes refusées avant écriture", () =>
+        {
+            foreach (Course invalide in new[] {
+                new Course(0," ",date,"Paris",1,1,null,0,0,0,0,0),
+                new Course(0,Prefixe,date," ",1,1,null,0,0,0,0,0),
+                new Course(0,Prefixe,date,"Paris",1000,1,null,0,0,0,0,0),
+                new Course(0,Prefixe,date,"Paris",1,-1,null,0,0,0,0,0),
+                new Course(0,Prefixe,date,"Paris",1,1,"autre",0,0,0,0,0),
+                new Course(0,Prefixe,date,"Paris",1,1,null,-1,0,0,0,0),
+                new Course(0,Prefixe,date,"Paris",1,1,null,0,0,0,0,0.001m),
+                new Course(0,Prefixe,date,"Paris",1,1,null,0,0,10000000000m,0,0) })
+                Refus<ArgumentException>(() => GestionFicheCourse.AjouterCourse(invalide));
+            Refus<ArgumentException>(() => GestionFicheCourse.RechercherCourse(int.MaxValue));
+        });
+    }
+
+    private static void TesterFicheCourse()
+    {
+        GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
+        int id = 0;
+        try
+        {
+            using (var accueil = new FrmAccueil())
+            {
+                accueil.Show(); Application.DoEvents();
+                var bouton = Champ<Button>(accueil, "navCourses");
+                bouton.PerformClick();
+                var menu = Champ<ContextMenuStrip>(accueil, "menuCourses");
+                Verifier(menu.Visible && menu.Items.Count == 1);
+                menu.Close();
+                using (var fiche = new FrmCourse())
+                {
+                    fiche.Show(); Application.DoEvents();
+                    Champ<TextBox>(fiche, "libelle").Text = Prefixe;
+                    Champ<TextBox>(fiche, "hippodrome").Text = "Deauville";
+                    Champ<TextBox>(fiche, "allocation1").Text = "1500,25";
+                    Champ<TextBox>(fiche, "allocation2").Text = "500.05";
+                    Champ<ComboBox>(fiche, "sexe").SelectedIndex = 3;
+                    SauvegarderInterface(fiche);
+                    id = fiche.IdCourse;
+                }
+                Course course = GestionFicheCourse.RechercherCourse(id);
+                Verifier(course.Allocation1 == 1500.25m && course.Allocation2 == 500.05m && course.Sexe == "les deux");
+                accueil.Close();
+            }
+        }
+        finally
+        {
+            if (id > 0) Sql("DELETE dbo.course WHERE id_course=@p0", id);
+            GestionUtilisateurs.Deconnecter();
+        }
+    }
+
     private static int TesterInterface()
     {
         GestionUtilisateurs.SetchaineConnexion(new ConnectionStringSettings("CoursesHippiques", Connexion));
@@ -323,6 +392,7 @@ internal static class Program
             }
             finally { Sql("DELETE dbo.cheval WHERE id_cheval=@p0",id); GestionUtilisateurs.Deconnecter(); }
         });
+        Cas("Course : menu et ajout", TesterFicheCourse);
         string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles interface réussis.";
         Console.WriteLine(synthese);
         File.WriteAllLines(Path.Combine(dossier, "resultats-interface.txt"), Resultats.Concat(new[] { synthese }));
@@ -434,6 +504,7 @@ internal static class Program
             Cas("Mauvais mot de passe refusé", () => Verifier(GestionUtilisateurs.Authentifier("admin", "incorrect") == null));
             Cas("Compte inactif refusé", () => Verifier(GestionUtilisateurs.Authentifier("ancien_user", "PpeDemo2026!") == null));
             Cas("Connexion gestionnaire", () => Verifier(GestionUtilisateurs.Authentifier(" gestionnaire1 ", "PpeDemo2026!").Role == "gestionnaire"));
+            TesterCourses();
             Cas("DAO utilisateur : compte trouvé et actif", () =>
             {
                 Verifier(UtilisateurDAO.RechercherParIdentifiant("gestionnaire1").CompteActif);
@@ -512,6 +583,10 @@ internal static class Program
             {
                 Refus<UnauthorizedAccessException>(() => GestionFicheCheval.SupprimerCheval(chevalId));
                 Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M","Paris")));
+            });
+            Cas("Course : consultant sans droit d’écriture", () =>
+            {
+                Refus<UnauthorizedAccessException>(() => GestionFicheCourse.AjouterCourse(null));
             });
             Cas("Consultant : lecture autorisée", () => Verifier(GestionFicheEntraineur.ListerProprietaires().Count > 0));
             Cas("Consultant : ajout interdit même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire,entraineur))));

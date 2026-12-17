@@ -35,6 +35,26 @@ namespace CoursesHippiques.GUI
         {
             ChangerVue(false);
         }
+
+        private void Courses_Click(object sender, EventArgs e)
+        {
+            menuCourses.Show(navCourses, navCourses.Width, 0);
+        }
+
+        private void AjoutCourse_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                GestionUtilisateurs.ExigerAcces(true);
+                using (FrmCourse fiche = new FrmCourse())
+                {
+                    if (fiche.ShowDialog(this) == DialogResult.OK)
+                        statut.Text = "Course n° " + fiche.IdCourse + " enregistrée.";
+                }
+            }
+            catch (Exception erreur) { TraiterErreur(erreur); }
+        }
+
         private void Deconnexion_Click(object sender, EventArgs e)
         {
             Close();
@@ -85,6 +105,7 @@ namespace CoursesHippiques.GUI
                 navEntraineurs.BackColor = ThemeFranceGalop.Selection;
             navChevaux.Invalidate();
             navEntraineurs.Invalidate();
+            navCourses.Enabled = gestion;
             ajouter.Enabled = gestion;
             supprimer.Enabled = gestion;
             modifier.Enabled = gestion;
