@@ -56,12 +56,12 @@ namespace CoursesHippiques.GUI
                 // Enzo : demande l ajout a la BLL.
                 if (idModifie == 0)
                 {
-                    int id = GestionFicheCheval.AjouterEntraineur(entraineur);
+                    int id = GestionFicheEntraineur.AjouterEntraineur(entraineur);
                     DialogueFranceGalop.Informer(this,"Ajout effectué","L'entraîneur a été enregistré sous le code " + id + ".");
                 }
                 else
                 {
-                    GestionFicheCheval.ModifierEntraineur(entraineur);
+                    GestionFicheEntraineur.ModifierEntraineur(entraineur);
                 }
                 // Ferme la saisie et demande l actualisation de la liste.
                 DialogResult = DialogResult.OK;

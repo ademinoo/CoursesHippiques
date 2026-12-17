@@ -210,7 +210,7 @@ internal static class Program
             try
             {
                 GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
-                var original = GestionFiches.ListerEntraineurs().Single(x => x.Id == id);
+                var original = GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Id == id);
                 var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
                 using (var fenetre = new FrmEntraineur(original))
                 {
@@ -222,7 +222,7 @@ internal static class Program
                     nom.Text = "Ne pas enregistrer";
                     ((Button)fenetre.CancelButton).PerformClick(); fenetre.Close();
                 }
-                Verifier(GestionFiches.ListerEntraineurs().Single(x => x.Id == id).Nom == Prefixe);
+                Verifier(GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Id == id).Nom == Prefixe);
                 using (var fenetre = new FrmEntraineur(original))
                 {
                     fenetre.Show(); Application.DoEvents();
@@ -230,16 +230,16 @@ internal static class Program
                     ((Button)fenetre.AcceptButton).PerformClick();
                     Verifier(fenetre.DialogResult == DialogResult.OK);
                 }
-                Verifier(GestionFiches.ListerEntraineurs().Single(x => x.Id == id).Localisation == "Deauville");
+                Verifier(GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Id == id).Localisation == "Deauville");
             }
             finally { Sql("DELETE dbo.entraineur WHERE id_entraineur=@p0", id); GestionUtilisateurs.Deconnecter(); }
         });
         Cas("Axel interface : annulation puis confirmation suppression cheval", () =>
         {
             GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
-            var personnes = GestionFiches.ListerProprietaires();
-            var entraineurs = GestionFiches.ListerEntraineurs();
-            int id = GestionFiches.AjouterCheval(Cheval(personnes[0].Id, entraineurs[0].Id, Prefixe + " UI"));
+            var personnes = GestionFicheEntraineur.ListerProprietaires();
+            var entraineurs = GestionFicheEntraineur.ListerEntraineurs();
+            int id = GestionFicheCheval.AjouterCheval(Cheval(personnes[0].Id, entraineurs[0].Id, Prefixe + " UI"));
             try
             {
                 using (var fenetre = new FrmAccueil())
@@ -292,17 +292,17 @@ internal static class Program
                     SauvegarderInterface(fenetre);
                 }
                 Verifier(Effectif("entraineur") == avant + 1);
-                Verifier(GestionFiches.ListerEntraineurs().Single(x => x.Nom == Prefixe).Prenom == "Enzo");
+                Verifier(GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Nom == Prefixe).Prenom == "Enzo");
             }
             finally { Sql("DELETE dbo.entraineur WHERE nom_entraineur=@p0",Prefixe); GestionUtilisateurs.Deconnecter(); }
         });
         Cas("Enzo interface : modification cheval prechargee, annulation puis sauvegarde", () =>
         {
             GestionUtilisateurs.Authentifier("gestionnaire1", "PpeDemo2026!");
-            int id = GestionFiches.AjouterCheval(Cheval(GestionFiches.ListerProprietaires()[0].Id, GestionFiches.ListerEntraineurs()[0].Id));
+            int id = GestionFicheCheval.AjouterCheval(Cheval(GestionFicheEntraineur.ListerProprietaires()[0].Id, GestionFicheEntraineur.ListerEntraineurs()[0].Id));
             try
             {
-                var original = GestionFiches.ListerChevaux().Single(x => x.Id == id);
+                var original = GestionFicheCheval.ListerChevaux().Single(x => x.Id == id);
                 using (var fenetre = new FrmCheval(original))
                 {
                     fenetre.Show(); Application.DoEvents();
@@ -312,14 +312,14 @@ internal static class Program
                     Champ<TextBox>(fenetre,"couleur").Text = "Noir";
                     ((Button)fenetre.CancelButton).PerformClick(); fenetre.Close();
                 }
-                Verifier(GestionFiches.ListerChevaux().Single(x => x.Id == id).Couleur == original.Couleur);
+                Verifier(GestionFicheCheval.ListerChevaux().Single(x => x.Id == id).Couleur == original.Couleur);
                 using (var fenetre = new FrmCheval(original))
                 {
                     fenetre.Show(); Application.DoEvents();
                     Champ<TextBox>(fenetre,"couleur").Text = "Noir";
                     SauvegarderInterface(fenetre);
                 }
-                Verifier(GestionFiches.ListerChevaux().Single(x => x.Id == id).Couleur == "Noir");
+                Verifier(GestionFicheCheval.ListerChevaux().Single(x => x.Id == id).Couleur == "Noir");
             }
             finally { Sql("DELETE dbo.cheval WHERE id_cheval=@p0",id); GestionUtilisateurs.Deconnecter(); }
         });
@@ -335,29 +335,29 @@ internal static class Program
         int nouveau = 0;
         Cas("Enzo : entraîneur persisté avec accents et apostrophes", () =>
         {
-            nouveau = GestionFiches.AjouterEntraineur(new Entraineur(0, " " + Prefixe + " ", " Léa d'Été ",
+            nouveau = GestionFicheEntraineur.AjouterEntraineur(new Entraineur(0, " " + Prefixe + " ", " Léa d'Été ",
                 new DateTime(1985,5,12), "Mme", " L'Haÿ-les-Roses "));
-            var relu = GestionFiches.ListerEntraineurs().Single(e => e.Id == nouveau);
+            var relu = GestionFicheEntraineur.ListerEntraineurs().Single(e => e.Id == nouveau);
             Verifier(relu.Nom == Prefixe && relu.Prenom == "Léa d'Été" && relu.Civilite == "Mme"
                 && relu.Localisation == "L'Haÿ-les-Roses" && relu.DateNaissance == new DateTime(1985,5,12));
         });
         Cas("Enzo : validations entraîneur sans insertion", () =>
         {
-            Refus<ArgumentException>(() => GestionFiches.AjouterEntraineur(null));
+            Refus<ArgumentException>(() => GestionFicheEntraineur.AjouterEntraineur(null));
             foreach (var invalide in new[] {
                 new Entraineur(0," ","Léa",DateTime.Today,"Mme","Paris"),
                 new Entraineur(0,Prefixe," ",DateTime.Today,"Mme","Paris"),
                 new Entraineur(0,Prefixe,"Léa",DateTime.Today.AddDays(1),"Mme","Paris"),
                 new Entraineur(0,Prefixe,"Léa",DateTime.Today,"autre","Paris"),
                 new Entraineur(0,Prefixe,"Léa",DateTime.Today,"Mme",new string('a',81)) })
-                Refus<ArgumentException>(() => GestionFiches.AjouterEntraineur(invalide));
+                Refus<ArgumentException>(() => GestionFicheEntraineur.AjouterEntraineur(invalide));
             Verifier(Effectif("entraineur") == avantEntraineurs + 1);
         });
         Cas("Enzo : modification conserve l'identifiant et persiste tous les champs", () =>
         {
-            GestionFiches.ModifierCheval(new Cheval(chevalId,Prefixe + " modifié",new DateTime(2021,4,5),
+            GestionFicheCheval.ModifierCheval(new Cheval(chevalId,Prefixe + " modifié",new DateTime(2021,4,5),
                 "Noir","Obstacles","Père modifié","Mère modifiée","Mâle",autreProprietaire,nouveau));
-            var relu = GestionFiches.ListerChevaux().Single(c => c.Id == chevalId);
+            var relu = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
             Verifier(relu.Nom == Prefixe + " modifié" && relu.DateNaissance == new DateTime(2021,4,5)
                 && relu.Couleur == "Noir" && relu.Specialite == "Obstacle" && relu.NomPere == "Père modifié"
                 && relu.NomMere == "Mère modifiée" && relu.Sexe == "Mâle"
@@ -366,8 +366,8 @@ internal static class Program
         });
         Cas("Enzo : modification invalide ne change pas la fiche", () =>
         {
-            var avant = GestionFiches.ListerChevaux().Single(c => c.Id == chevalId);
-            Refus<ArgumentException>(() => GestionFiches.ModifierCheval(null));
+            var avant = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
+            Refus<ArgumentException>(() => GestionFicheCheval.ModifierCheval(null));
             foreach (var invalide in new[] {
                 new Cheval(0,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
                 new Cheval(chevalId," ",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
@@ -376,8 +376,8 @@ internal static class Program
                 new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",int.MaxValue,entraineur),
                 new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,int.MaxValue),
                 new Cheval(int.MaxValue,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur) })
-                Refus<ArgumentException>(() => GestionFiches.ModifierCheval(invalide));
-            var apres = GestionFiches.ListerChevaux().Single(c => c.Id == chevalId);
+                Refus<ArgumentException>(() => GestionFicheCheval.ModifierCheval(invalide));
+            var apres = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
             Verifier(avant.Nom == apres.Nom && avant.IdProprietaire == apres.IdProprietaire
                 && avant.IdEntraineur == apres.IdEntraineur && Effectif("cheval") == avantChevaux);
         });
@@ -422,11 +422,11 @@ internal static class Program
             string hachage = (string)Sql("SELECT mot_de_passe FROM dbo.utilisateur WHERE identifiant=N'gestionnaire1'");
             Sql("INSERT dbo.utilisateur(identifiant,mot_de_passe,role_utilisateur) VALUES(@p0,@p1,N'gestionnaire')", Prefixe, hachage);
 
-            Cas("Enzo : ajout entraîneur sans session refusé", () => Refus<UnauthorizedAccessException>(() => GestionFiches.AjouterEntraineur(null)));
-            Cas("Enzo : modification cheval sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFiches.ModifierCheval(null)));
-            Cas("Lecture sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFiches.ListerChevaux()));
-            Cas("Ajout sans session refusé", () => Refus<UnauthorizedAccessException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur))));
-            Cas("Suppression sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFiches.SupprimerEntraineur(libre)));
+            Cas("Enzo : ajout entraîneur sans session refusé", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.AjouterEntraineur(null)));
+            Cas("Enzo : modification cheval sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ModifierCheval(null)));
+            Cas("Lecture sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ListerChevaux()));
+            Cas("Ajout sans session refusé", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur))));
+            Cas("Suppression sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.SupprimerEntraineur(libre)));
             Cas("Identifiant vide refusé", () => Verifier(GestionUtilisateurs.Authentifier(" ", "x") == null));
             Cas("Identifiant trop long refusé", () => Verifier(GestionUtilisateurs.Authentifier(new string('a', 81), "x") == null));
             Cas("Compte absent refusé", () => Verifier(GestionUtilisateurs.Authentifier(Prefixe + "absent", "x") == null));
@@ -441,84 +441,84 @@ internal static class Program
             Cas("DAO utilisateur : inconnu retourne null", () => Verifier(UtilisateurDAO.RechercherParIdentifiant(Prefixe + "inconnu") == null));
             Cas("Liste des propriétaires et homonymes distincts", () =>
             {
-                var personnes = GestionFiches.ListerProprietaires();
+                var personnes = GestionFicheEntraineur.ListerProprietaires();
                 Verifier(personnes.Count == avant[0] + 2 && personnes.Any(p => p.Id == proprietaire) && personnes.Any(p => p.Id == proprietaireBis));
             });
-            Cas("Listes chevaux et entraîneurs", () => Verifier(GestionFiches.ListerChevaux().Count == avant[3] && GestionFiches.ListerEntraineurs().Count == avant[1] + 2));
+            Cas("Listes chevaux et entraîneurs", () => Verifier(GestionFicheCheval.ListerChevaux().Count == avant[3] && GestionFicheEntraineur.ListerEntraineurs().Count == avant[1] + 2));
             Cas("Ajout valide : apostrophes, accents et identité SQL", () =>
-            { chevalId = GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur)); Verifier(chevalId > 0); });
+            { chevalId = GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur)); Verifier(chevalId > 0); });
             Cas("Persistance de tous les champs et normalisation Galop/Plat", () =>
             {
-                var relu = GestionFiches.ListerChevaux().Single(c => c.Id == chevalId);
+                var relu = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
                 Verifier(relu.Nom == Prefixe + " d'Été" && relu.NomPere == "Père d'Été" && relu.NomMere == "Mère d'Hiver"
                     && relu.IdProprietaire == proprietaire && relu.IdEntraineur == entraineur && relu.Specialite == "Plat"
                     && relu.Sexe == "Femelle" && relu.DateNaissance == new DateTime(2022,3,14));
             });
-            Cas("Nom vide refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, " "))));
-            Cas("Nom à 81 caractères refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, new string('a', 81)))));
-            Cas("Couleur à 21 caractères refusée", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, couleur: new string('a',21)))));
-            Cas("Père absent refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, pere: ""))));
-            Cas("Mère absente refusée", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, mere: ""))));
-            Cas("Naissance future refusée", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, date: DateTime.Today.AddDays(1)))));
-            Cas("Spécialité invalide refusée", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, specialite:"Inconnue"))));
-            Cas("Sexe invalide refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, sexe:"Inconnu"))));
-            Cas("Propriétaire absent refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(0, entraineur))));
-            Cas("Propriétaire inexistant refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(int.MaxValue, entraineur))));
-            Cas("Entraîneur inexistant refusé", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire, int.MaxValue))));
-            Cas("Fiche nulle refusée", () => Refus<ArgumentException>(() => GestionFiches.AjouterCheval(null)));
+            Cas("Nom vide refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, " "))));
+            Cas("Nom à 81 caractères refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, new string('a', 81)))));
+            Cas("Couleur à 21 caractères refusée", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, couleur: new string('a',21)))));
+            Cas("Père absent refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, pere: ""))));
+            Cas("Mère absente refusée", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, mere: ""))));
+            Cas("Naissance future refusée", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, date: DateTime.Today.AddDays(1)))));
+            Cas("Spécialité invalide refusée", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, specialite:"Inconnue"))));
+            Cas("Sexe invalide refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, sexe:"Inconnu"))));
+            Cas("Propriétaire absent refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(0, entraineur))));
+            Cas("Propriétaire inexistant refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(int.MaxValue, entraineur))));
+            Cas("Entraîneur inexistant refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, int.MaxValue))));
+            Cas("Fiche nulle refusée", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(null)));
             Cas("Les saisies invalides n'insèrent aucune ligne", () => Verifier(Effectif("cheval") == avant[3] + 1));
-            Cas("Entraîneur lié protégé par BLL", () => Refus<ArgumentException>(() => GestionFiches.SupprimerEntraineur(entraineur)));
+            Cas("Entraîneur lié protégé par BLL", () => Refus<ArgumentException>(() => GestionFicheEntraineur.SupprimerEntraineur(entraineur)));
             Cas("Entraîneur lié protégé par FK SQL", () => Refus<SqlException>(() => Sql("DELETE dbo.entraineur WHERE id_entraineur=@p0", entraineur)));
-            Cas("Suppression d'un entraîneur libre", () => { GestionFiches.SupprimerEntraineur(libre); Verifier((int)Sql("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@p0", libre) == 0); });
-            Cas("Suppression répétée signalée", () => Refus<ArgumentException>(() => GestionFiches.SupprimerEntraineur(libre)));
-            Cas("Code de suppression invalide refusé", () => Refus<ArgumentException>(() => GestionFiches.SupprimerEntraineur(0)));
+            Cas("Suppression d'un entraîneur libre", () => { GestionFicheEntraineur.SupprimerEntraineur(libre); Verifier((int)Sql("SELECT COUNT(*) FROM dbo.entraineur WHERE id_entraineur=@p0", libre) == 0); });
+            Cas("Suppression répétée signalée", () => Refus<ArgumentException>(() => GestionFicheEntraineur.SupprimerEntraineur(libre)));
+            Cas("Code de suppression invalide refusé", () => Refus<ArgumentException>(() => GestionFicheEntraineur.SupprimerEntraineur(0)));
             Cas("Axel : modification et persistance entraineur", () =>
             {
-                GestionFiches.ModifierEntraineur(new Entraineur(entraineur, Prefixe, "Axel", new DateTime(1988,2,3), "M", "Paris"));
-                var relu = GestionFiches.ListerEntraineurs().Single(x => x.Id == entraineur);
+                GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur, Prefixe, "Axel", new DateTime(1988,2,3), "M", "Paris"));
+                var relu = GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Id == entraineur);
                 Verifier(relu.Nom == Prefixe && relu.Prenom == "Axel" && relu.DateNaissance == new DateTime(1988,2,3)
                     && relu.Civilite == "M" && relu.Localisation == "Paris");
-                Verifier(GestionFiches.ListerChevaux().Single(x => x.Id == chevalId).Entraineur.Contains("Axel"));
+                Verifier(GestionFicheCheval.ListerChevaux().Single(x => x.Id == chevalId).Entraineur.Contains("Axel"));
             });
             Cas("Axel : validations sans ecriture partielle", () =>
             {
-                Refus<ArgumentException>(() => GestionFiches.ModifierEntraineur(null));
-                Refus<ArgumentException>(() => GestionFiches.ModifierEntraineur(new Entraineur(entraineur," ","A",DateTime.Today,"M","Paris")));
-                Refus<ArgumentException>(() => GestionFiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today.AddDays(1),"M","Paris")));
-                Refus<ArgumentException>(() => GestionFiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"Homme","Paris")));
-                Refus<ArgumentException>(() => GestionFiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,new string('x',81),DateTime.Today,"M","Paris")));
-                Refus<ArgumentException>(() => GestionFiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M"," ")));
-                Verifier(GestionFiches.ListerEntraineurs().Single(x => x.Id == entraineur).Prenom == "Axel");
+                Refus<ArgumentException>(() => GestionFicheEntraineur.ModifierEntraineur(null));
+                Refus<ArgumentException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur," ","A",DateTime.Today,"M","Paris")));
+                Refus<ArgumentException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today.AddDays(1),"M","Paris")));
+                Refus<ArgumentException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"Homme","Paris")));
+                Refus<ArgumentException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,new string('x',81),DateTime.Today,"M","Paris")));
+                Refus<ArgumentException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M"," ")));
+                Verifier(GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Id == entraineur).Prenom == "Axel");
             });
             Cas("Axel : fiche disparue signalee", () => Refus<ArgumentException>(() =>
-                GestionFiches.ModifierEntraineur(new Entraineur(libre,Prefixe,"A",DateTime.Today,"Mme","Paris"))));
+                GestionFicheEntraineur.ModifierEntraineur(new Entraineur(libre,Prefixe,"A",DateTime.Today,"Mme","Paris"))));
             Cas("Axel : cheval engage protege", () =>
             {
                 int engage = (int)Sql("SELECT TOP(1) id_cheval FROM dbo.engagement");
-                Refus<ArgumentException>(() => GestionFiches.SupprimerCheval(engage));
+                Refus<ArgumentException>(() => GestionFicheCheval.SupprimerCheval(engage));
                 Verifier((int)Sql("SELECT COUNT(*) FROM dbo.cheval WHERE id_cheval=@p0", engage) == 1);
             });
             Cas("Axel : suppression cheval libre et repetee", () =>
             {
-                int temporaire = GestionFiches.AjouterCheval(Cheval(proprietaire, entraineur, Prefixe + " libre"));
-                GestionFiches.SupprimerCheval(temporaire);
+                int temporaire = GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, Prefixe + " libre"));
+                GestionFicheCheval.SupprimerCheval(temporaire);
                 Verifier((int)Sql("SELECT COUNT(*) FROM dbo.cheval WHERE id_cheval=@p0", temporaire) == 0);
-                Refus<ArgumentException>(() => GestionFiches.SupprimerCheval(temporaire));
-                Refus<ArgumentException>(() => GestionFiches.SupprimerCheval(0));
+                Refus<ArgumentException>(() => GestionFicheCheval.SupprimerCheval(temporaire));
+                Refus<ArgumentException>(() => GestionFicheCheval.SupprimerCheval(0));
             });
             TesterEnzo(proprietaire, proprietaireBis, entraineur, chevalId);
             Cas("Connexion consultant", () => Verifier(GestionUtilisateurs.Authentifier("consultant1","PpeDemo2026!").Role == "consultant"));
             Cas("Axel : droits consultant", () =>
             {
-                Refus<UnauthorizedAccessException>(() => GestionFiches.SupprimerCheval(chevalId));
-                Refus<UnauthorizedAccessException>(() => GestionFiches.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M","Paris")));
+                Refus<UnauthorizedAccessException>(() => GestionFicheCheval.SupprimerCheval(chevalId));
+                Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M","Paris")));
             });
-            Cas("Consultant : lecture autorisée", () => Verifier(GestionFiches.ListerProprietaires().Count > 0));
-            Cas("Consultant : ajout interdit même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFiches.AjouterCheval(Cheval(proprietaire,entraineur))));
-            Cas("Enzo : consultant ne peut ajouter un entraîneur", () => Refus<UnauthorizedAccessException>(() => GestionFiches.AjouterEntraineur(null)));
-            Cas("Enzo : consultant ne peut modifier un cheval", () => Refus<UnauthorizedAccessException>(() => GestionFiches.ModifierCheval(null)));
-            Cas("Consultant : suppression interdite même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFiches.SupprimerEntraineur(libre)));
-            Cas("Déconnexion bloque une ancienne référence de service", () => { GestionUtilisateurs.Deconnecter(); Refus<UnauthorizedAccessException>(() => GestionFiches.ListerEntraineurs()); });
+            Cas("Consultant : lecture autorisée", () => Verifier(GestionFicheEntraineur.ListerProprietaires().Count > 0));
+            Cas("Consultant : ajout interdit même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire,entraineur))));
+            Cas("Enzo : consultant ne peut ajouter un entraîneur", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.AjouterEntraineur(null)));
+            Cas("Enzo : consultant ne peut modifier un cheval", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ModifierCheval(null)));
+            Cas("Consultant : suppression interdite même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.SupprimerEntraineur(libre)));
+            Cas("Déconnexion bloque une ancienne référence de service", () => { GestionUtilisateurs.Deconnecter(); Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.ListerEntraineurs()); });
             Cas("Connexion administrateur avec collation sans casse ni accent", () => Verifier(GestionUtilisateurs.Authentifier("ÁDMIN","PpeDemo2026!").Role == "administrateur"));
             Cas("Administrateur : écriture autorisée", () => GestionUtilisateurs.ExigerAcces(true));
             Cas("Échec de connexion détruit la session précédente", () =>
@@ -527,7 +527,7 @@ internal static class Program
             {
                 Verifier(GestionUtilisateurs.Authentifier(Prefixe,"PpeDemo2026!") != null);
                 Sql("UPDATE dbo.utilisateur SET compte_actif=0 WHERE identifiant=@p0", Prefixe);
-                Refus<UnauthorizedAccessException>(() => GestionFiches.ListerChevaux());
+                Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ListerChevaux());
                 Verifier(GestionUtilisateurs.SessionCourante == null);
             });
             Cas("Rôle inconnu refusé", () =>
