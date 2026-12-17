@@ -145,7 +145,7 @@ namespace CoursesHippiques.GUI
             {
                 GestionUtilisateurs.ExigerAcces(true);
                 List<Reference> proprietaires = new List<Reference>();
-                foreach (Proprietaire personne in GestionFiches.ListerProprietaires())
+                foreach (Proprietaire personne in GestionFicheCheval.ListerProprietaires())
                 {
                     Reference choix = new Reference();
                     choix.Id = personne.Id;
@@ -153,7 +153,7 @@ namespace CoursesHippiques.GUI
                     proprietaires.Add(choix);
                 }
                 List<Reference> entraineurs = new List<Reference>();
-                foreach (Entraineur personne in GestionFiches.ListerEntraineurs())
+                foreach (Entraineur personne in GestionFicheCheval.ListerEntraineurs())
                 {
                     Reference choix = new Reference();
                     choix.Id = personne.Id;
@@ -240,13 +240,13 @@ namespace CoursesHippiques.GUI
             {
                 if (chevalModifie == null)
                 {
-                    int id = GestionFiches.AjouterCheval(cheval);
+                    int id = GestionFicheCheval.AjouterCheval(cheval);
                     DialogueFranceGalop.Informer(this,"Ajout effectué","Le cheval a été enregistré sous le code " + id + ".");
                 }
                 else
                 {
                     // Enzo : transmet les modifications a la BLL.
-                    GestionFiches.ModifierCheval(cheval);
+                    GestionFicheCheval.ModifierCheval(cheval);
                     DialogueFranceGalop.Informer(this,"Modification effectuée","Le cheval a été modifié.");
                 }
                 // Ferme la saisie et demande l actualisation de la liste.

@@ -358,8 +358,8 @@ namespace CoursesHippiques.GUI
         {
             try
             {
-                List<Cheval> nouveauxChevaux = GestionFiches.ListerChevaux();
-                List<Entraineur> nouveauxEntraineurs = GestionFiches.ListerEntraineurs();
+                List<Cheval> nouveauxChevaux = GestionFicheCheval.ListerChevaux();
+                List<Entraineur> nouveauxEntraineurs = GestionFicheCheval.ListerEntraineurs();
                 chevaux = nouveauxChevaux;
                 entraineurs = nouveauxEntraineurs;
                 grilleChevaux.DataSource = chevaux;
@@ -460,7 +460,7 @@ namespace CoursesHippiques.GUI
                     return;
                 try
                 {
-                    GestionFiches.SupprimerCheval(cheval.Id);
+                    GestionFicheCheval.SupprimerCheval(cheval.Id);
                     Actualiser();
                     statut.Text = "Le cheval a été supprimé.";
                 }
@@ -481,7 +481,7 @@ namespace CoursesHippiques.GUI
                 return;
             try
             {
-                GestionFiches.SupprimerEntraineur(entraineur.Id);
+                GestionFicheCheval.SupprimerEntraineur(entraineur.Id);
                 Actualiser();
                 statut.Text = "L'entraîneur a été supprimé.";
             }
