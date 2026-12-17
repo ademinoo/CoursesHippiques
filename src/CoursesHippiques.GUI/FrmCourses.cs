@@ -49,8 +49,8 @@ namespace CoursesHippiques.GUI
                     }
 
                     grilleCourses.Rows.Add(course.Id, course.Libelle,
-                        course.Date.ToString("dd/MM/yyyy"), course.Hippodrome,
-                        course.NbMaxChevaux, course.AgeMax, course.Sexe,
+                        course.DateCourse.ToString("dd/MM/yyyy"), course.Hippodrome,
+                        course.MaximumChevaux, course.AgeMax, course.Sexe,
                         course.Allocation1.ToString("N2"), course.Allocation2.ToString("N2"),
                         course.Allocation3.ToString("N2"), course.Allocation4.ToString("N2"),
                         course.Allocation5.ToString("N2"), arrivee);

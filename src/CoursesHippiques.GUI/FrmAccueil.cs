@@ -35,13 +35,43 @@ namespace CoursesHippiques.GUI
         {
             ChangerVue(false);
         }
-        // Enzo : ouvre la liste des courses depuis le menu.
+
         private void Courses_Click(object sender, EventArgs e)
+        {
+            menuCourses.Show(navCourses, navCourses.Width, 0);
+        }
+
+        // Enzo : affiche la liste des courses depuis le menu.
+        private void ListeCourses_Click(object sender, EventArgs e)
         {
             using (FrmCourses fenetre = new FrmCourses())
             {
                 fenetre.ShowDialog(this);
             }
+        }
+
+        private void AjoutCourse_Click(object sender, EventArgs e)
+        {
+            OuvrirFicheCourse(false);
+        }
+
+        private void ModificationCourse_Click(object sender, EventArgs e)
+        {
+            OuvrirFicheCourse(true);
+        }
+
+        private void OuvrirFicheCourse(bool modification)
+        {
+            try
+            {
+                GestionUtilisateurs.ExigerAcces(true);
+                using (FrmCourse fiche = modification ? FrmCourse.ModifierParCode() : new FrmCourse())
+                {
+                    if (fiche.ShowDialog(this) == DialogResult.OK)
+                        statut.Text = "Course n° " + fiche.IdCourse + " enregistrée.";
+                }
+            }
+            catch (Exception erreur) { TraiterErreur(erreur); }
         }
 
         private void Deconnexion_Click(object sender, EventArgs e)
@@ -94,6 +124,9 @@ namespace CoursesHippiques.GUI
                 navEntraineurs.BackColor = ThemeFranceGalop.Selection;
             navChevaux.Invalidate();
             navEntraineurs.Invalidate();
+            navCourses.Enabled = true;
+            ajoutCourse.Enabled = gestion;
+            modificationCourse.Enabled = gestion;
             ajouter.Enabled = gestion;
             supprimer.Enabled = gestion;
             modifier.Enabled = gestion;

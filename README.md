@@ -8,7 +8,7 @@ Projet C# Windows Forms de BTS SIO SLAM : Adem Daouadi, Enzo Belo et Axel Rivas.
 | --- | --- |
 | BO | Classes du domaine : Personne, Utilisateur, SessionUtilisateur, Cheval... |
 | DAL | ConnexionBD et les DAO contenant les requetes SQL parametrees |
-| BLL | GestionUtilisateurs et GestionFiches : actions et controles metier |
+| BLL | GestionUtilisateurs, GestionFicheCheval, GestionFicheEntraineur et GestionFicheCourse : actions et controles metier |
 | GUI | Formulaires et controles Windows Forms standards |
 
 La GUI reference BO et BLL ; BLL reference BO et DAL ; DAL reference BO. La GUI ne fait aucune requete SQL. La configuration suit le TP : GUI → GestionUtilisateurs.SetchaineConnexion → ConnexionBD.
@@ -21,7 +21,21 @@ Les DAO utilisent ConnexionBD.GetConnexionBD().GetSqlConnexion(), SqlCommand et 
 - Axel : modification d'entraineur et suppression de cheval sans engagement.
 - Enzo : ajout d'entraineur et modification de cheval, recuperes depuis GitHub et raccordes a la BLL locale.
 
-Courses, engagements et resultats restent hors du perimetre implemente. Les entrees du menu sont desactivees. Aucun ecran de gestion des proprietaires ou jockeys n'est demande ; leurs donnees sont dans le jeu d'essai.
+### Sprint 3 - Fiche course
+
+La répartition prévue attribue l’ajout à Axel, la modification à Adem et la liste à Enzo. Les deux modes de saisie partagent le formulaire `FrmCourse`. La liste est disponible dans une fenetre de consultation en lecture seule.
+
+Depuis un compte connecte, clique sur **Courses**. La liste est accessible a tous les profils ; les deux actions d ecriture sont reservees au gestionnaire et a l administrateur.
+
+- **Liste des courses** ouvre la liste Enzo. **Actualiser** recharge les donnees.
+- **Ajouter une course** ouvre une fiche vierge. Le code est généré par SQL Server et affiché en bas de l’accueil après enregistrement.
+- **Modifier par code** permet de saisir le numéro puis de cliquer sur **Charger**. La fiche est préremplie et le code devient non modifiable. **Annuler** ferme sans écrire.
+- Laisse les limites d’effectif et d’âge vides pour les retirer. Zéro est une limite explicite. Les cinq allocations acceptent la virgule ou le point, sans séparateur de milliers.
+- La fiche verrouille les arrivées définitives. Une modification doit rester compatible avec les chevaux engagés, en tenant compte de leur âge à la date de la course.
+
+Pour le raccordement à la liste, ouvrir `new FrmCourse()` en ajout ou `new FrmCourse(course)` en modification. Après `ShowDialog(this) == DialogResult.OK`, recharger les données et sélectionner `IdCourse`. La table existante suffit, sans réinitialisation de la base.
+
+Les entrées Engagements et Résultats restent désactivées. Aucun ecran de gestion des proprietaires ou jockeys n'est demande ; leurs donnees sont dans le jeu d'essai.
 
 ## Installation et lancement
 
@@ -39,7 +53,7 @@ Les mots de passe SQL restent haches au format PBKDF2 du jeu existant. Ce calcul
 
 ## Modifier les écrans dans Visual Studio
 
-Dans `CoursesHippiques.GUI`, sélectionne `FrmConnexion.cs`, `FrmAccueil.cs`, `FrmCheval.cs`, `FrmEntraineur.cs` ou `DialogueFranceGalop.cs`. Appuie sur **Maj+F7** pour ouvrir le concepteur, puis sur **F4** pour modifier les propriétés du contrôle sélectionné. **F7** revient au code des événements.
+Dans `CoursesHippiques.GUI`, sélectionne `FrmConnexion.cs`, `FrmAccueil.cs`, `FrmCheval.cs`, `FrmEntraineur.cs`, `FrmCourse.cs` ou `DialogueFranceGalop.cs`. Appuie sur **Maj+F7** pour ouvrir le concepteur, puis sur **F4** pour modifier les propriétés du contrôle sélectionné. **F7** revient au code des événements.
 
 Sur l’accueil, les deux fiches et les deux listes occupent les mêmes emplacements. Dans **Affichage → Autres fenêtres → Plan du document**, sélectionne `ficheCheval` ou `ficheEntraineur`, puis utilise **Mettre au premier plan**. Fais de même avec `grilleChevaux` ou `grilleEntraineurs` sous `cadreListe`. Le menu choisit la vue visible à l’exécution.
 
@@ -66,7 +80,7 @@ Les listes sont relues apres une ecriture. La fermeture de l'accueil detruit la 
 & .\tests\CoursesHippiques.Recette\bin\Debug\CoursesHippiques.Recette.exe .\work\recette-adem --interface
 ```
 
-La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. Apres integration Enzo : 63 controles metier/SQL et 10 parcours d'interface reussis. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
+La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. La recette inclut la fiche course et couvre 67 contrôles métier/SQL et 11 parcours d’interface. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
 
 ## References et explications
 
@@ -78,8 +92,8 @@ Les projets sont au format classique .NET Framework : chaque nouveau fichier doi
 
 ## Sprint 3 - Liste des courses (Enzo)
 
-Le bouton Courses de l'accueil ouvre une liste en lecture seule. Elle affiche toutes les courses par date puis par code : libelle, hippodrome, limites de chevaux et d'age, sexe, cinq allocations et arrivee definitive. Les champs facultatifs non renseignes restent vides. Actualiser relit la base. Tous les profils connectes, dont le consultant, peuvent consulter la liste.
+Dans le menu Courses de l'accueil, Liste des courses ouvre une liste en lecture seule. Elle affiche toutes les courses par date puis par code : libelle, hippodrome, limites de chevaux et d'age, sexe, cinq allocations et arrivee definitive. Les champs facultatifs non renseignes restent vides. Actualiser relit la base. Tous les profils connectes, dont le consultant, peuvent consulter la liste.
 
 Parcours du code : `FrmCourses.ChargerCourses` appelle `GestionFicheCourse.ListerCourses`, qui controle la session puis appelle `CourseDAO.Lister`. La DAL lit la table `course` avec un `SqlDataReader` et cree les objets `Course`. Le formulaire remplit la grille avec une boucle `foreach` et `Rows.Add`. Le placement des controles est separe dans `FrmCourses.Designer.cs`.
 
-La compilation est verifiable sur Mac ; le parcours graphique et la lecture SQL sont a valider sous Windows. L'ajout d'une course (Axel) et sa modification (Adem) ne sont pas inclus dans ce lot.
+La compilation est verifiable sur Mac ; le parcours graphique et la lecture SQL sont a valider sous Windows. Le menu Courses donne aussi acces a l'ajout (Axel) et a la modification (Adem), reserves aux profils autorises.
