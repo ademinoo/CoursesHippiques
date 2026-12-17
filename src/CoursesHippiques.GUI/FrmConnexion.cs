@@ -1,14 +1,12 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using CoursesHippiques.BLL;
 using CoursesHippiques.BO;
 
 namespace CoursesHippiques.GUI
 {
-    public partial class FrmConnexion : FrmFranceGalop
+    public partial class FrmConnexion : Form
     {
-        // REPERE A52 - Construit la fenêtre en appelant InitializeComponent, dans le fichier Designer.
-        // Le constructeur ne vérifie pas encore un compte SQL.
         public FrmConnexion()
         {
             InitializeComponent();

@@ -37,6 +37,14 @@ Comptes fictifs : admin, gestionnaire1 et consultant1. Mot de passe de demonstra
 
 Les mots de passe SQL restent haches au format PBKDF2 du jeu existant. Ce calcul, isole dans VerificateurMotDePasse, est une adaptation aux specifications du projet et non un exemple fourni dans les TP ADO.NET.
 
+## Modifier les écrans dans Visual Studio
+
+Dans `CoursesHippiques.GUI`, sélectionne `FrmConnexion.cs`, `FrmAccueil.cs`, `FrmCheval.cs`, `FrmEntraineur.cs` ou `DialogueFranceGalop.cs`. Appuie sur **Maj+F7** pour ouvrir le concepteur, puis sur **F4** pour modifier les propriétés du contrôle sélectionné. **F7** revient au code des événements.
+
+Sur l’accueil, les deux fiches et les deux listes occupent les mêmes emplacements. Dans **Affichage → Autres fenêtres → Plan du document**, sélectionne `ficheCheval` ou `ficheEntraineur`, puis utilise **Mettre au premier plan**. Fais de même avec `grilleChevaux` ou `grilleEntraineurs` sous `cadreListe`. Le menu choisit la vue visible à l’exécution.
+
+Pour déplacer un champ qui remplit son cadre, déplace le panneau qui le contient. Les propriétés `Anchor` et `Dock` règlent le redimensionnement. Les données, les droits et les titres qui changent selon le mode restent gérés en C#. Enregistre et versionne ensemble le formulaire, son `.Designer.cs`, son éventuel `.resx` et les changements du projet.
+
 ## Utilisation
 
 Apres connexion, selectionner Chevaux ou Entraineurs dans le menu. F5 actualise les listes.
