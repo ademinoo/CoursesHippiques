@@ -23,12 +23,16 @@ Les DAO utilisent ConnexionBD.GetConnexionBD().GetSqlConnexion(), SqlCommand et 
 
 ### Sprint 3 - Fiche course
 
-La répartition prévue attribue l’ajout à Axel, la modification à Adem et la liste à Enzo. Le formulaire `FrmCourse` permet de créer une course. La liste reste à intégrer séparément.
+La répartition prévue attribue l’ajout à Axel, la modification à Adem et la liste à Enzo. Les deux modes de saisie partagent le formulaire `FrmCourse`. La liste reste à intégrer séparément.
 
 Depuis un compte gestionnaire ou administrateur, clique sur **Courses**.
 
 - **Ajouter une course** ouvre une fiche vierge. Le code est généré par SQL Server et affiché en bas de l’accueil après enregistrement.
+- **Modifier par code** permet de saisir le numéro puis de cliquer sur **Charger**. La fiche est préremplie et le code devient non modifiable. **Annuler** ferme sans écrire.
 - Laisse les limites d’effectif et d’âge vides pour les retirer. Zéro est une limite explicite. Les cinq allocations acceptent la virgule ou le point, sans séparateur de milliers.
+- La fiche verrouille les arrivées définitives. Une modification doit rester compatible avec les chevaux engagés, en tenant compte de leur âge à la date de la course.
+
+Pour le raccordement à la liste, ouvrir `new FrmCourse()` en ajout ou `new FrmCourse(course)` en modification. Après `ShowDialog(this) == DialogResult.OK`, recharger les données et sélectionner `IdCourse`. La table existante suffit, sans réinitialisation de la base.
 
 Les entrées Engagements et Résultats restent désactivées. Aucun ecran de gestion des proprietaires ou jockeys n'est demande ; leurs donnees sont dans le jeu d'essai.
 
@@ -75,7 +79,7 @@ Les listes sont relues apres une ecriture. La fermeture de l'accueil detruit la 
 & .\tests\CoursesHippiques.Recette\bin\Debug\CoursesHippiques.Recette.exe .\work\recette-adem --interface
 ```
 
-La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. La recette inclut la fiche course et couvre 66 contrôles métier/SQL et 11 parcours d’interface. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
+La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. La recette inclut la fiche course et couvre 67 contrôles métier/SQL et 11 parcours d’interface. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
 
 ## References et explications
 

@@ -43,10 +43,20 @@ namespace CoursesHippiques.GUI
 
         private void AjoutCourse_Click(object sender, EventArgs e)
         {
+            OuvrirFicheCourse(false);
+        }
+
+        private void ModificationCourse_Click(object sender, EventArgs e)
+        {
+            OuvrirFicheCourse(true);
+        }
+
+        private void OuvrirFicheCourse(bool modification)
+        {
             try
             {
                 GestionUtilisateurs.ExigerAcces(true);
-                using (FrmCourse fiche = new FrmCourse())
+                using (FrmCourse fiche = modification ? FrmCourse.ModifierParCode() : new FrmCourse())
                 {
                     if (fiche.ShowDialog(this) == DialogResult.OK)
                         statut.Text = "Course n° " + fiche.IdCourse + " enregistrée.";

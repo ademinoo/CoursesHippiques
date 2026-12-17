@@ -83,5 +83,38 @@ namespace CoursesHippiques.DAL
                 ConnexionBD.GetConnexionBD().CloseConnexion();
             }
         }
+
+        public static int Modifier(Course course)
+        {
+            SqlConnection connexion = ConnexionBD.GetConnexionBD().GetSqlConnexion();
+            try
+            {
+                using (SqlCommand commande = connexion.CreateCommand())
+                {
+                    // Vérifier les engagements au moment de l’écriture, sans toucher aux résultats.
+                    commande.CommandText = @"UPDATE dbo.course SET libelle_course = @libelle,
+                        date_course = @date, hippodrome = @hippodrome, nb_max_chevaux = @maximum,
+                        age_max_course = @age, sexe_course = @sexe, allocation_1 = @a1, allocation_2 = @a2,
+                        allocation_3 = @a3, allocation_4 = @a4, allocation_5 = @a5
+                        WHERE id_course = @id AND arrivee_definitive = 0
+                        AND (@maximum IS NULL OR @maximum >=
+                            (SELECT COUNT(*) FROM dbo.engagement WHERE id_course = @id))
+                        AND NOT EXISTS (
+                            SELECT 1 FROM dbo.engagement e JOIN dbo.cheval c ON c.id_cheval = e.id_cheval
+                            WHERE e.id_course = @id AND (
+                                c.date_nais_cheval > @date
+                                OR (@age IS NOT NULL AND DATEADD(year, @age + 1, c.date_nais_cheval) <= @date)
+                                OR (@sexe IS NOT NULL AND @sexe <> N'les deux' AND LOWER(c.sexe_cheval) <> @sexe)
+                            ))";
+                    Parametrer(commande, course);
+                    commande.Parameters.Add("@id", SqlDbType.Int).Value = course.Id;
+                    return commande.ExecuteNonQuery();
+                }
+            }
+            finally
+            {
+                ConnexionBD.GetConnexionBD().CloseConnexion();
+            }
+        }
     }
 }

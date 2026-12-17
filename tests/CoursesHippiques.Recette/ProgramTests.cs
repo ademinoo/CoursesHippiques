@@ -104,7 +104,7 @@ internal static class Program
     private static void TesterCourses()
     {
         DateTime date = DateTime.Today.AddYears(1);
-        Cas("Course : ajout et relecture par code", () =>
+        Cas("Course : ajout, relecture et modification du même code", () =>
         {
             int id = GestionFicheCourse.AjouterCourse(new Course(0, " " + Prefixe + " ", date,
                 " Saint-Cloud ", null, null, null, 123.45m, 100, 50, 20, 0));
@@ -114,6 +114,14 @@ internal static class Program
                 Verifier(ajout.Libelle == Prefixe && ajout.Hippodrome == "Saint-Cloud" &&
                     ajout.DateCourse == date && ajout.MaximumChevaux == null && ajout.AgeMax == null &&
                     ajout.Sexe == null && ajout.Allocation1 == 123.45m && !ajout.ArriveeDefinitive);
+                GestionFicheCourse.ModifierCourse(new Course(id, Prefixe + " d’Été", date.AddDays(1),
+                    "Auteuil", 20, 7, "femelle", 500.25m, 300, 150, 100, 50.01m));
+                Course modifiee = GestionFicheCourse.RechercherCourse(id);
+                Verifier(modifiee.Id == id && modifiee.Libelle == Prefixe + " d’Été" &&
+                    modifiee.Hippodrome == "Auteuil" && modifiee.DateCourse == date.AddDays(1) &&
+                    modifiee.MaximumChevaux == 20 && modifiee.AgeMax == 7 && modifiee.Sexe == "femelle" &&
+                    modifiee.Allocation1 == 500.25m && modifiee.Allocation2 == 300 &&
+                    modifiee.Allocation3 == 150 && modifiee.Allocation4 == 100 && modifiee.Allocation5 == 50.01m);
             }
             finally { Sql("DELETE dbo.course WHERE id_course=@p0", id); }
         });
@@ -130,6 +138,33 @@ internal static class Program
                 new Course(0,Prefixe,date,"Paris",1,1,null,0,0,10000000000m,0,0) })
                 Refus<ArgumentException>(() => GestionFicheCourse.AjouterCourse(invalide));
             Refus<ArgumentException>(() => GestionFicheCourse.RechercherCourse(int.MaxValue));
+            Refus<ArgumentException>(() => GestionFicheCourse.ModifierCourse(
+                new Course(int.MaxValue,Prefixe,date,"Paris",1,1,null,0,0,0,0,0)));
+        });
+        Cas("Course : protection des engagements et des résultats définitifs", () =>
+        {
+            int id = GestionFicheCourse.AjouterCourse(new Course(0, Prefixe, date, "Chantilly",
+                null, null, null, 100, 0, 0, 0, 0));
+            try
+            {
+                Sql(@"INSERT dbo.engagement (id_course,id_cheval,id_jockey)
+                    SELECT TOP 1 @p0,c.id_cheval,j.id_jockey FROM dbo.cheval c CROSS JOIN dbo.jockey j
+                    WHERE c.date_nais_cheval < DATEADD(year,-1,@p1)", id, date);
+                Course original = GestionFicheCourse.RechercherCourse(id);
+                GestionFicheCourse.ModifierCourse(original);
+                Refus<ArgumentException>(() => GestionFicheCourse.ModifierCourse(
+                    new Course(id,Prefixe,date,"Paris",0,null,null,0,0,0,0,0)));
+                Refus<ArgumentException>(() => GestionFicheCourse.ModifierCourse(
+                    new Course(id,Prefixe,date,"Paris",null,0,null,0,0,0,0,0)));
+                Sql("UPDATE dbo.course SET arrivee_definitive=1 WHERE id_course=@p0", id);
+                Refus<ArgumentException>(() => GestionFicheCourse.ModifierCourse(original));
+                Verifier(GestionFicheCourse.RechercherCourse(id).Hippodrome == "Chantilly");
+            }
+            finally
+            {
+                Sql("DELETE dbo.engagement WHERE id_course=@p0", id);
+                Sql("DELETE dbo.course WHERE id_course=@p0", id);
+            }
         });
     }
 
@@ -145,7 +180,7 @@ internal static class Program
                 var bouton = Champ<Button>(accueil, "navCourses");
                 bouton.PerformClick();
                 var menu = Champ<ContextMenuStrip>(accueil, "menuCourses");
-                Verifier(menu.Visible && menu.Items.Count == 1);
+                Verifier(menu.Visible && menu.Items.Count == 2);
                 menu.Close();
                 using (var fiche = new FrmCourse())
                 {
@@ -160,6 +195,34 @@ internal static class Program
                 }
                 Course course = GestionFicheCourse.RechercherCourse(id);
                 Verifier(course.Allocation1 == 1500.25m && course.Allocation2 == 500.05m && course.Sexe == "les deux");
+                using (var fiche = new FrmCourse(course))
+                {
+                    fiche.Show(); Application.DoEvents();
+                    Verifier(Champ<TextBox>(fiche, "code").ReadOnly && Champ<TextBox>(fiche, "libelle").Text == Prefixe);
+                    Champ<TextBox>(fiche, "libelle").Text = "Annulation";
+                    ((Button)fiche.CancelButton).PerformClick();
+                    fiche.Close();
+                }
+                Verifier(GestionFicheCourse.RechercherCourse(id).Libelle == Prefixe);
+                using (var fiche = (FrmCourse)typeof(FrmCourse).GetMethod("ModifierParCode",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null))
+                {
+                    fiche.Show(); Application.DoEvents();
+                    Verifier(!Champ<Button>(fiche, "enregistrer").Enabled);
+                    Champ<TextBox>(fiche, "code").Text = id.ToString();
+                    Champ<Button>(fiche, "charger").PerformClick();
+                    Verifier(Champ<TextBox>(fiche, "allocation1").Text == "1500,25");
+                    Champ<TextBox>(fiche, "libelle").Text = "Prix de la Côte Fleurie";
+                    Champ<TextBox>(fiche, "ageMax").Text = "6";
+                    using (var image = new Bitmap(fiche.Width, fiche.Height))
+                    {
+                        fiche.DrawToBitmap(image, new Rectangle(0, 0, image.Width, image.Height));
+                        image.Save(Path.Combine(dossier, "modification-course.png"));
+                    }
+                    SauvegarderInterface(fiche);
+                }
+                Course relue = GestionFicheCourse.RechercherCourse(id);
+                Verifier(relue.AgeMax == 6 && relue.Libelle == "Prix de la Côte Fleurie" && relue.Sexe == "les deux");
                 accueil.Close();
             }
         }
@@ -392,7 +455,7 @@ internal static class Program
             }
             finally { Sql("DELETE dbo.cheval WHERE id_cheval=@p0",id); GestionUtilisateurs.Deconnecter(); }
         });
-        Cas("Course : menu et ajout", TesterFicheCourse);
+        Cas("Course : menu, ajout, annulation, préremplissage par code et modification", TesterFicheCourse);
         string synthese = (Resultats.Count - echecs) + "/" + Resultats.Count + " contrôles interface réussis.";
         Console.WriteLine(synthese);
         File.WriteAllLines(Path.Combine(dossier, "resultats-interface.txt"), Resultats.Concat(new[] { synthese }));
@@ -587,6 +650,7 @@ internal static class Program
             Cas("Course : consultant sans droit d’écriture", () =>
             {
                 Refus<UnauthorizedAccessException>(() => GestionFicheCourse.AjouterCourse(null));
+                Refus<UnauthorizedAccessException>(() => GestionFicheCourse.ModifierCourse(null));
             });
             Cas("Consultant : lecture autorisée", () => Verifier(GestionFicheEntraineur.ListerProprietaires().Count > 0));
             Cas("Consultant : ajout interdit même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire,entraineur))));

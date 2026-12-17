@@ -25,6 +25,16 @@ namespace CoursesHippiques.BLL
             return CourseDAO.Ajouter(Valider(course));
         }
 
+        public static void ModifierCourse(Course course)
+        {
+            GestionUtilisateurs.ExigerAcces(true);
+            if (course == null || course.Id <= 0)
+                throw new ArgumentException("Sélectionne la course à modifier.");
+            if (CourseDAO.Modifier(Valider(course)) != 1)
+                throw new ArgumentException("Modification impossible. Vérifie que la course existe, que son arrivée reste ouverte et que ses conditions respectent les engagements.");
+        }
+
+        // Les deux modes de saisie appliquent les mêmes règles.
         private static Course Valider(Course course)
         {
             if (string.IsNullOrWhiteSpace(course.Libelle) || course.Libelle.Trim().Length > 100)

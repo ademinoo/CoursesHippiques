@@ -18,6 +18,7 @@ namespace CoursesHippiques.GUI
             this.titreFiche = new System.Windows.Forms.Label();
             this.lblCode = new System.Windows.Forms.Label();
             this.code = new System.Windows.Forms.TextBox();
+            this.charger = new System.Windows.Forms.Button();
             this.saisie = new System.Windows.Forms.Panel();
             this.informations = new System.Windows.Forms.Label();
             this.allocations = new System.Windows.Forms.Label();
@@ -60,6 +61,7 @@ namespace CoursesHippiques.GUI
             this.Surface.Controls.Add(this.titreFiche);
             this.Surface.Controls.Add(this.lblCode);
             this.Surface.Controls.Add(this.code);
+            this.Surface.Controls.Add(this.charger);
             this.Surface.Controls.Add(this.saisie);
             this.Surface.Controls.Add(this.annuler);
             this.Surface.Controls.Add(this.enregistrer);
@@ -103,6 +105,18 @@ namespace CoursesHippiques.GUI
             this.code.Text = "Automatique";
             this.code.TabStop = false;
             this.code.MaxLength = 10;
+            // charger
+            this.charger.Name = "charger";
+            this.charger.Location = new System.Drawing.Point(604, 13);
+            this.charger.Size = new System.Drawing.Size(116, 34);
+            this.charger.TabIndex = 5;
+            this.charger.Text = "Charger";
+            this.charger.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.charger.BackColor = System.Drawing.Color.White;
+            this.charger.ForeColor = System.Drawing.Color.FromArgb(20, 36, 65);
+            this.charger.UseVisualStyleBackColor = false;
+            this.charger.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 222, 236);
+            this.charger.Visible = false;
             // saisie
             this.saisie.Controls.Add(this.informations);
             this.saisie.Controls.Add(this.allocations);
@@ -391,6 +405,7 @@ namespace CoursesHippiques.GUI
             this.enregistrer.UseVisualStyleBackColor = false;
             this.enregistrer.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 222, 236);
             this.sexe.Items.AddRange(new object[] { "Sans condition", "Mâle", "Femelle", "Les deux" });
+            this.charger.Click += new System.EventHandler(this.Charger);
             this.enregistrer.Click += new System.EventHandler(this.Enregistrer);
             // FrmCourse
             this.Controls.Add(this.Surface);
@@ -420,6 +435,7 @@ namespace CoursesHippiques.GUI
         private System.Windows.Forms.Label titreFiche;
         private System.Windows.Forms.Label lblCode;
         private System.Windows.Forms.TextBox code;
+        private System.Windows.Forms.Button charger;
         private System.Windows.Forms.Panel saisie;
         private System.Windows.Forms.Label informations;
         private System.Windows.Forms.Label allocations;

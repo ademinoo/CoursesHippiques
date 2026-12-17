@@ -16,6 +16,8 @@ Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplac
 
 La recette inclut la modification d'entraineur, les validations et droits, la suppression d'un cheval libre et le refus pour un cheval engage. Total : 55 controles metier et 8 parcours avec --interface. Les donnees temporaires sont nettoyees.
 
-## Sprint 3 - Ajout d’une course
+## Sprint 3 - Ajout et modification d’une course
 
-La recette vérifie la saisie, le code automatique, la relecture, les conditions facultatives, les allocations et les droits du consultant. Les courses temporaires sont supprimées après le test.
+La campagne métier vérifie la création sans condition, la relecture, les cinq allocations, la modification à code constant, les valeurs invalides, les engagements, l’arrivée définitive et les droits du consultant. Les tests travaillent sur des courses temporaires dans la base de développement.
+
+La campagne interface ouvre le menu Courses et teste la fiche en ajout, en modification directe et par code, avec annulation puis sauvegarde. La capture est enregistrée dans `work/recette-adem/modification-course.png`.
