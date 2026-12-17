@@ -40,7 +40,7 @@ Le code applicatif simplifié est dans `src`. Le programme de recette dans `test
 2. DAL/ConnexionBD : reçoit la configuration, crée et ouvre la connexion SQL. CloseConnexion la ferme.
 3. DAL/UtilisateurDAO : SELECT paramétré sur l'identifiant ; ExecuteReader lit la ligne et construit un Utilisateur, ou renvoie null.
 4. BLL/GestionUtilisateurs : vérifie les saisies, le compte actif, le rôle et le hachage ; crée la session. ExigerAcces vérifie lecture ou écriture. Deconnecter vide la session.
-5. DAL/ProprietaireDAO : retourne une List<Proprietaire>. La ComboBox affiche Libelle et conserve Id comme SelectedValue.
+5. DAL/ProprietaireDAO : retourne une List<Proprietaire>. La ComboBox affiche Libelle, utilise SelectedValue pour le présélectionner par Id et fournit l’objet Proprietaire via SelectedItem. Le même principe s’applique à Entraineur.
 6. BLL/GestionFicheCheval.AjouterCheval : vérifie les champs et les références, puis appelle ChevalDAO.Ajouter. Le code est généré par SQL Server et renvoyé par OUTPUT INSERTED.
 7. BLL/GestionFicheEntraineur.SupprimerEntraineur : vérifie les droits et l'absence de chevaux, puis appelle le DELETE paramétré. La clé étrangère SQL protège également l'association.
 8. GUI : FrmConnexion, FrmAccueil et FrmCheval relient les saisies et événements aux méthodes BLL, sans requête SQL dans les formulaires.
@@ -49,11 +49,11 @@ Le code applicatif simplifié est dans `src`. Le programme de recette dans `test
 
 ```text
 Clic sur Enregistrer dans FrmCheval
-  → création d'un objet Cheval avec les champs saisis
+  → création d’un objet Cheval avec les champs saisis et les objets Proprietaire et Entraineur sélectionnés
   → GestionFicheCheval.AjouterCheval(cheval)
   → contrôles des droits, des valeurs et des références
   → ChevalDAO.Ajouter(cheval)
-  → INSERT paramétré dans SQL Server
+  → INSERT paramétré avec cheval.Proprietaire.Id et cheval.Entraineur.Id
   → récupération de l'identifiant généré
   → fermeture du formulaire et actualisation de la liste
 ```

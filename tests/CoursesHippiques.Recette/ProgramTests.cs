@@ -54,11 +54,22 @@ internal static class Program
         return (int)Sql("INSERT dbo." + table + " (nom_" + table + ",prenom_" + table + ",date_nais_" + table +
             ",civilite_" + table + complement + ") OUTPUT INSERTED.id_" + table + " VALUES(@p0,N'Léa','1985-05-12',N'Mme'" + valeur + ")", Prefixe);
     }
+    // Personnes de test pour simuler aussi les codes absents de la base.
+    private static Proprietaire ProprietaireTest(int id)
+    {
+        return new Proprietaire(id, Prefixe, "Léa", new DateTime(1985, 5, 12), "Mme");
+    }
+
+    private static Entraineur EntraineurTest(int id)
+    {
+        return new Entraineur(id, Prefixe, "Léa", new DateTime(1985, 5, 12), "Mme", "Chantilly");
+    }
+
     private static Cheval Cheval(int proprietaire, int entraineur, string nom = null, string couleur = "Bai",
         string specialite = "Galop", string sexe = "Femelle", DateTime? date = null, string pere = "Père d'Été", string mere = "Mère d'Hiver")
     {
         return new Cheval(0, nom ?? Prefixe + " d'Été", date ?? new DateTime(2022, 3, 14), couleur,
-            specialite, pere, mere, sexe, proprietaire, entraineur);
+            specialite, pere, mere, sexe, ProprietaireTest(proprietaire), EntraineurTest(entraineur));
     }
     private static void Capture(Form fenetre, string fichier)
     {
@@ -495,8 +506,10 @@ internal static class Program
                 {
                     fenetre.Show(); Application.DoEvents();
                     Verifier(Champ<TextBox>(fenetre,"nom").Text == original.Nom);
-                    Verifier((int)Champ<ComboBox>(fenetre,"proprietaire").SelectedValue == original.IdProprietaire);
-                    Verifier((int)Champ<ComboBox>(fenetre,"entraineur").SelectedValue == original.IdEntraineur);
+                    Verifier(Champ<ComboBox>(fenetre,"proprietaire").SelectedItem is Proprietaire);
+                    Verifier(Champ<ComboBox>(fenetre,"entraineur").SelectedItem is Entraineur);
+                    Verifier((int)Champ<ComboBox>(fenetre,"proprietaire").SelectedValue == original.Proprietaire.Id);
+                    Verifier((int)Champ<ComboBox>(fenetre,"entraineur").SelectedValue == original.Entraineur.Id);
                     Champ<TextBox>(fenetre,"couleur").Text = "Noir";
                     ((Button)fenetre.CancelButton).PerformClick(); fenetre.Close();
                 }
@@ -546,12 +559,12 @@ internal static class Program
         Cas("Enzo : modification conserve l'identifiant et persiste tous les champs", () =>
         {
             GestionFicheCheval.ModifierCheval(new Cheval(chevalId,Prefixe + " modifié",new DateTime(2021,4,5),
-                "Noir","Obstacles","Père modifié","Mère modifiée","Mâle",autreProprietaire,nouveau));
+                "Noir","Obstacles","Père modifié","Mère modifiée","Mâle",ProprietaireTest(autreProprietaire),EntraineurTest(nouveau)));
             var relu = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
             Verifier(relu.Nom == Prefixe + " modifié" && relu.DateNaissance == new DateTime(2021,4,5)
                 && relu.Couleur == "Noir" && relu.Specialite == "Obstacle" && relu.NomPere == "Père modifié"
                 && relu.NomMere == "Mère modifiée" && relu.Sexe == "Mâle"
-                && relu.IdProprietaire == autreProprietaire && relu.IdEntraineur == nouveau
+                && relu.Proprietaire.Id == autreProprietaire && relu.Entraineur.Id == nouveau
                 && Effectif("cheval") == avantChevaux);
         });
         Cas("Enzo : modification invalide ne change pas la fiche", () =>
@@ -559,17 +572,17 @@ internal static class Program
             var avant = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
             Refus<ArgumentException>(() => GestionFicheCheval.ModifierCheval(null));
             foreach (var invalide in new[] {
-                new Cheval(0,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
-                new Cheval(chevalId," ",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
-                new Cheval(chevalId,"Nom",DateTime.Today.AddDays(1),"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur),
-                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Inconnu","Père","Mère","Mâle",proprietaire,entraineur),
-                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",int.MaxValue,entraineur),
-                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,int.MaxValue),
-                new Cheval(int.MaxValue,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",proprietaire,entraineur) })
+                new Cheval(0,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",ProprietaireTest(proprietaire),EntraineurTest(entraineur)),
+                new Cheval(chevalId," ",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",ProprietaireTest(proprietaire),EntraineurTest(entraineur)),
+                new Cheval(chevalId,"Nom",DateTime.Today.AddDays(1),"Bai","Trot","Père","Mère","Mâle",ProprietaireTest(proprietaire),EntraineurTest(entraineur)),
+                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Inconnu","Père","Mère","Mâle",ProprietaireTest(proprietaire),EntraineurTest(entraineur)),
+                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",ProprietaireTest(int.MaxValue),EntraineurTest(entraineur)),
+                new Cheval(chevalId,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",ProprietaireTest(proprietaire),EntraineurTest(int.MaxValue)),
+                new Cheval(int.MaxValue,"Nom",DateTime.Today,"Bai","Trot","Père","Mère","Mâle",ProprietaireTest(proprietaire),EntraineurTest(entraineur)) })
                 Refus<ArgumentException>(() => GestionFicheCheval.ModifierCheval(invalide));
             var apres = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
-            Verifier(avant.Nom == apres.Nom && avant.IdProprietaire == apres.IdProprietaire
-                && avant.IdEntraineur == apres.IdEntraineur && Effectif("cheval") == avantChevaux);
+            Verifier(avant.Nom == apres.Nom && avant.Proprietaire.Id == apres.Proprietaire.Id
+                && avant.Entraineur.Id == apres.Entraineur.Id && Effectif("cheval") == avantChevaux);
         });
     }
 
@@ -654,8 +667,27 @@ internal static class Program
             {
                 var relu = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
                 Verifier(relu.Nom == Prefixe + " d'Été" && relu.NomPere == "Père d'Été" && relu.NomMere == "Mère d'Hiver"
-                    && relu.IdProprietaire == proprietaire && relu.IdEntraineur == entraineur && relu.Specialite == "Plat"
+                    && relu.Proprietaire.Id == proprietaire && relu.Entraineur.Id == entraineur && relu.Specialite == "Plat"
                     && relu.Sexe == "Femelle" && relu.DateNaissance == new DateTime(2022,3,14));
+            });
+            // REPERE C09 - Vérifie la relecture des objets et le refus des relations absentes.
+            Cas("Cheval : les deux objets associés sont chargés intégralement", () =>
+            {
+                var cheval = GestionFicheCheval.ListerChevaux().Single(c => c.Id == chevalId);
+                Proprietaire p = cheval.Proprietaire;
+                Entraineur e = cheval.Entraineur;
+                Verifier(p.Id == proprietaire && p.Nom == Prefixe && p.Prenom == "Léa"
+                    && p.DateNaissance == new DateTime(1985,5,12) && p.Civilite == "Mme");
+                Verifier(e.Id == entraineur && e.NomComplet == "Léa " + Prefixe
+                    && e.DateNaissance == new DateTime(1985,5,12) && e.Civilite == "Mme"
+                    && e.Localisation == "Chantilly");
+            });
+            Cas("Cheval : les deux relations sont obligatoires", () =>
+            {
+                Refus<ArgumentNullException>(() => new Cheval(0,Prefixe,DateTime.Today,"Bai","Trot",
+                    "Père","Mère","Mâle",null,EntraineurTest(entraineur)));
+                Refus<ArgumentNullException>(() => new Cheval(0,Prefixe,DateTime.Today,"Bai","Trot",
+                    "Père","Mère","Mâle",ProprietaireTest(proprietaire),null));
             });
             Cas("Nom vide refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, " "))));
             Cas("Nom à 81 caractères refusé", () => Refus<ArgumentException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur, new string('a', 81)))));
@@ -681,7 +713,7 @@ internal static class Program
                 var relu = GestionFicheEntraineur.ListerEntraineurs().Single(x => x.Id == entraineur);
                 Verifier(relu.Nom == Prefixe && relu.Prenom == "Axel" && relu.DateNaissance == new DateTime(1988,2,3)
                     && relu.Civilite == "M" && relu.Localisation == "Paris");
-                Verifier(GestionFicheCheval.ListerChevaux().Single(x => x.Id == chevalId).Entraineur.Contains("Axel"));
+                Verifier(GestionFicheCheval.ListerChevaux().Single(x => x.Id == chevalId).Entraineur.Prenom == "Axel");
             });
             Cas("Axel : validations sans ecriture partielle", () =>
             {

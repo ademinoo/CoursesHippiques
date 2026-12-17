@@ -28,13 +28,18 @@ namespace CoursesHippiques.BO
             get; private set;
         }
 
+        public string NomComplet
+        {
+            get { return Prenom + " " + Nom; }
+        }
+
         // REPERE A05 - Valeur calculée pour les listes déroulantes.
         // Le code affiché permet de distinguer deux personnes de mêmes nom et prénom.
         public string Libelle
         {
             get
             {
-                return Prenom + " " + Nom + " (#" + Id + ")";
+                return NomComplet + " (#" + Id + ")";
             }
         }
 

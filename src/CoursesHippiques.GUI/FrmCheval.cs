@@ -65,47 +65,27 @@ namespace CoursesHippiques.GUI
             ChargerReferences();
         }
 
-        private sealed class Reference
-        {
-            public int Id { get; set; }
-            public string Libelle { get; set; }
-        }
-
-        // Charge les proprietaires et les entraineurs depuis la BLL.
         private void ChargerReferences()
         {
             try
             {
                 GestionUtilisateurs.ExigerAcces(true);
-                List<Reference> proprietaires = new List<Reference>();
-                foreach (Proprietaire personne in GestionFicheEntraineur.ListerProprietaires())
-                {
-                    Reference choix = new Reference();
-                    choix.Id = personne.Id;
-                    choix.Libelle = personne.Prenom + " " + personne.Nom + " (#" + personne.Id + ")";
-                    proprietaires.Add(choix);
-                }
-                List<Reference> entraineurs = new List<Reference>();
-                foreach (Entraineur personne in GestionFicheEntraineur.ListerEntraineurs())
-                {
-                    Reference choix = new Reference();
-                    choix.Id = personne.Id;
-                    choix.Libelle = personne.Prenom + " " + personne.Nom + " (#" + personne.Id + ")";
-                    entraineurs.Add(choix);
-                }
-                // Le nom est affich?, l'identifiant reste disponible dans SelectedValue.
-                proprietaire.DisplayMember = nameof(Reference.Libelle);
-                proprietaire.ValueMember = nameof(Reference.Id);
+                List<Proprietaire> proprietaires = GestionFicheEntraineur.ListerProprietaires();
+                List<Entraineur> entraineurs = GestionFicheEntraineur.ListerEntraineurs();
+
+                // REPERE A100 - SelectedValue retrouve le code. SelectedItem fournit la personne complète.
+                proprietaire.DisplayMember = nameof(Personne.Libelle);
+                proprietaire.ValueMember = nameof(Personne.Id);
                 proprietaire.DataSource = proprietaires;
-                entraineur.DisplayMember = nameof(Reference.Libelle);
-                entraineur.ValueMember = nameof(Reference.Id);
+                entraineur.DisplayMember = nameof(Personne.Libelle);
+                entraineur.ValueMember = nameof(Personne.Id);
                 entraineur.DataSource = entraineurs;
                 proprietaire.SelectedIndex = -1;
                 entraineur.SelectedIndex = -1;
                 if (chevalModifie != null)
                 {
-                    proprietaire.SelectedValue = chevalModifie.IdProprietaire;
-                    entraineur.SelectedValue = chevalModifie.IdEntraineur;
+                    proprietaire.SelectedValue = chevalModifie.Proprietaire.Id;
+                    entraineur.SelectedValue = chevalModifie.Entraineur.Id;
                 }
                 if (proprietaires.Count == 0 || entraineurs.Count == 0)
                 {
@@ -136,12 +116,12 @@ namespace CoursesHippiques.GUI
                 codeCheval = chevalModifie.Id;
             }
 
-            int codeProprietaire = (int)proprietaire.SelectedValue;
-            int codeEntraineur = (int)entraineur.SelectedValue;
+            Proprietaire proprietaireChoisi = (Proprietaire)proprietaire.SelectedItem;
+            Entraineur entraineurChoisi = (Entraineur)entraineur.SelectedItem;
 
             Cheval cheval = new Cheval(codeCheval, nom.Text, naissance.Value, couleur.Text,
                 specialite.SelectedItem.ToString(), pere.Text, mere.Text, sexe.SelectedItem.ToString(),
-                codeProprietaire, codeEntraineur);
+                proprietaireChoisi, entraineurChoisi);
             enregistrementEnCours = true;
             enregistrer.Enabled = false;
             annuler.Enabled = false;

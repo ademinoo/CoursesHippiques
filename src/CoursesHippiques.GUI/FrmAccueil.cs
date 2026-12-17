@@ -149,8 +149,9 @@ namespace CoursesHippiques.GUI
                     txtSpecialite.Text = "Obstacles";
                 txtPere.Text = cheval.NomPere;
                 txtMere.Text = cheval.NomMere;
-                txtProprietaire.Text = cheval.Proprietaire;
-                txtEntraineur.Text = cheval.Entraineur;
+                // REPERE A101 - Affiche le nom complet des deux personnes associées.
+                txtProprietaire.Text = cheval.Proprietaire.NomComplet;
+                txtEntraineur.Text = cheval.Entraineur.NomComplet;
                 selection.Text = "Sélection : " + cheval.Nom;
             }
             else
@@ -180,7 +181,7 @@ namespace CoursesHippiques.GUI
                 List<Cheval> lies = new List<Cheval>();
                 foreach (Cheval cheval in chevaux)
                 {
-                    if (cheval.IdEntraineur == entraineur.Id)
+                    if (cheval.Entraineur.Id == entraineur.Id)
                         lies.Add(cheval);
                 }
                 grilleChevauxEntraines.DataSource = lies;

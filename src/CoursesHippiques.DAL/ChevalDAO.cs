@@ -7,8 +7,7 @@ namespace CoursesHippiques.DAL
 {
     public class ChevalDAO
     {
-        // REPERE A30 - COMMUN - Lit les chevaux et joint les propriétaires/entraîneurs pour afficher leurs noms.
-        // Les identifiants restent conservés dans le BO pour les relations SQL.
+        // REPERE A30 - COMMUN - Une seule requête charge le cheval et ses deux personnes associées.
         public static List<Cheval> Lister()
         {
             List<Cheval> resultat = new List<Cheval>();
@@ -19,16 +18,27 @@ namespace CoursesHippiques.DAL
                 {
                     commande.CommandText = @"SELECT c.id_cheval,c.nom_cheval,c.date_nais_cheval,c.couleur_cheval,
                     c.specialite_cheval,c.nom_pere_cheval,c.nom_mere_cheval,c.sexe_cheval,
-                    c.id_proprietaire,c.id_entraineur,p.prenom_proprietaire+' '+p.nom_proprietaire,
-                    e.prenom_entraineur+' '+e.nom_entraineur FROM dbo.cheval c
+                    p.id_proprietaire,p.nom_proprietaire,p.prenom_proprietaire,
+                    p.date_nais_proprietaire,p.civilite_proprietaire,
+                    e.id_entraineur,e.nom_entraineur,e.prenom_entraineur,
+                    e.date_nais_entraineur,e.civilite_entraineur,e.localisation_entraineur
+                    FROM dbo.cheval c
                     JOIN dbo.proprietaire p ON p.id_proprietaire=c.id_proprietaire
                     JOIN dbo.entraineur e ON e.id_entraineur=c.id_entraineur ORDER BY c.nom_cheval,c.id_cheval";
                     using (SqlDataReader lecteur = commande.ExecuteReader())
+                    {
                         while (lecteur.Read())
+                        {
+                            Proprietaire proprietaire = new Proprietaire(lecteur.GetInt32(8), lecteur.GetString(9),
+                                lecteur.GetString(10), lecteur.GetDateTime(11), lecteur.GetString(12));
+                            Entraineur entraineur = new Entraineur(lecteur.GetInt32(13), lecteur.GetString(14),
+                                lecteur.GetString(15), lecteur.GetDateTime(16), lecteur.GetString(17), lecteur.GetString(18));
+
                             resultat.Add(new Cheval(lecteur.GetInt32(0), lecteur.GetString(1), lecteur.GetDateTime(2),
                                 lecteur.GetString(3), lecteur.GetString(4), lecteur.GetString(5), lecteur.GetString(6),
-                                lecteur.GetString(7), lecteur.GetInt32(8), lecteur.GetInt32(9),
-                                lecteur.GetString(10), lecteur.GetString(11)));
+                                lecteur.GetString(7), proprietaire, entraineur));
+                        }
+                    }
                 }
             }
             finally
@@ -104,8 +114,8 @@ namespace CoursesHippiques.DAL
                     commande.Parameters.Add("@pere", SqlDbType.NVarChar, 80).Value = cheval.NomPere;
                     commande.Parameters.Add("@mere", SqlDbType.NVarChar, 80).Value = cheval.NomMere;
                     commande.Parameters.Add("@sexe", SqlDbType.NVarChar, 20).Value = cheval.Sexe;
-                    commande.Parameters.Add("@proprietaire", SqlDbType.Int).Value = cheval.IdProprietaire;
-                    commande.Parameters.Add("@entraineur", SqlDbType.Int).Value = cheval.IdEntraineur;
+                    commande.Parameters.Add("@proprietaire", SqlDbType.Int).Value = cheval.Proprietaire.Id;
+                    commande.Parameters.Add("@entraineur", SqlDbType.Int).Value = cheval.Entraineur.Id;
                     // Lire la première ligne du résultat avec la méthode du cours.
                     using (SqlDataReader lecteur = commande.ExecuteReader())
                     {
@@ -155,9 +165,9 @@ namespace CoursesHippiques.DAL
                     commande.Parameters.Add(new SqlParameter("@sexe", SqlDbType.NVarChar, 20));
                     commande.Parameters["@sexe"].Value = cheval.Sexe;
                     commande.Parameters.Add(new SqlParameter("@proprietaire", SqlDbType.Int));
-                    commande.Parameters["@proprietaire"].Value = cheval.IdProprietaire;
+                    commande.Parameters["@proprietaire"].Value = cheval.Proprietaire.Id;
                     commande.Parameters.Add(new SqlParameter("@entraineur", SqlDbType.Int));
-                    commande.Parameters["@entraineur"].Value = cheval.IdEntraineur;
+                    commande.Parameters["@entraineur"].Value = cheval.Entraineur.Id;
                     // ExecuteNonQuery renvoie le nombre de lignes modifiees.
                     int nbLignes = commande.ExecuteNonQuery();
                     return nbLignes;

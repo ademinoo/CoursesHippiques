@@ -81,7 +81,7 @@ Les listes sont relues apres une ecriture. La fermeture de l'accueil detruit la 
 & .\tests\CoursesHippiques.Recette\bin\Debug\CoursesHippiques.Recette.exe .\work\recette-adem --interface
 ```
 
-La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. La recette inclut la fiche course et couvre 70 contrôles métier/SQL et 12 parcours d’interface. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
+La recette utilise une base locale de developpement chargee, cree des fiches temporaires et les nettoie sans reinitialiser les tables. Les outils de recette sont distincts du code de l'application. La recette inclut la fiche course et couvre 72 contrôles métier/SQL et 12 parcours d’interface. Le fichier de recette s'appelle ProgramTests.cs, comme dans la version d'Enzo.
 
 ## References et explications
 

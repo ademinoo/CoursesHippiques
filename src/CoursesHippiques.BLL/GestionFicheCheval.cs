@@ -51,15 +51,15 @@ namespace CoursesHippiques.BLL
                 throw new ArgumentException("Choisis Mâle ou Femelle.");
             if (cheval.DateNaissance.Date > DateTime.Today)
                 throw new ArgumentException("La naissance ne peut pas être dans le futur.");
-            if (cheval.IdProprietaire <= 0 || cheval.IdEntraineur <= 0)
+            if (cheval.Proprietaire.Id <= 0 || cheval.Entraineur.Id <= 0)
                 throw new ArgumentException("Choisis un propriétaire et un entraîneur.");
             // REPERE A51 - Nouvel objet contenant les textes contrôlés et les valeurs normalisées.
             // Le code 0 sera remplacé par la clé attribuée par SQL Server.
             Cheval valide = new Cheval(0, Texte(cheval.Nom, 80, "Le nom"), cheval.DateNaissance,
                 Texte(cheval.Couleur, 20, "La couleur"), specialite,
                 Texte(cheval.NomPere, 80, "Le père"), Texte(cheval.NomMere, 80, "La mère"),
-                sexe, cheval.IdProprietaire, cheval.IdEntraineur);
-            if (!ProprietaireDAO.Existe(valide.IdProprietaire) || !EntraineurDAO.Existe(valide.IdEntraineur))
+                sexe, cheval.Proprietaire, cheval.Entraineur);
+            if (!ProprietaireDAO.Existe(valide.Proprietaire.Id) || !EntraineurDAO.Existe(valide.Entraineur.Id))
                 throw new ArgumentException("Une personne sélectionnée n'existe plus. Actualise les listes.");
             try
             {
@@ -119,17 +119,17 @@ namespace CoursesHippiques.BLL
             else throw new ArgumentException("Choisis Mâle ou Femelle.");
             if (cheval.DateNaissance.Date > DateTime.Today)
                 throw new ArgumentException("La naissance ne peut pas être dans le futur.");
-            if (cheval.IdProprietaire <= 0 || cheval.IdEntraineur <= 0)
+            if (cheval.Proprietaire.Id <= 0 || cheval.Entraineur.Id <= 0)
                 throw new ArgumentException("Choisis un propriétaire et un entraîneur.");
             // Prepare les donnees nettoyees sans changer le code.
             Cheval valide = new Cheval(cheval.Id, Texte(cheval.Nom, 80, "Le nom"), cheval.DateNaissance,
                 Texte(cheval.Couleur, 20, "La couleur"), specialite,
                 Texte(cheval.NomPere, 80, "Le père"), Texte(cheval.NomMere, 80, "La mère"),
-                sexe, cheval.IdProprietaire, cheval.IdEntraineur);
+                sexe, cheval.Proprietaire, cheval.Entraineur);
             try
             {
                 // Verifie que les personnes choisies existent encore.
-                if (!ProprietaireDAO.Existe(valide.IdProprietaire) || !EntraineurDAO.Existe(valide.IdEntraineur))
+                if (!ProprietaireDAO.Existe(valide.Proprietaire.Id) || !EntraineurDAO.Existe(valide.Entraineur.Id))
                     throw new ArgumentException("Une personne sélectionnée n'existe plus. Actualise les listes.");
 
                 int nbLignes = ChevalDAO.Modifier(valide);

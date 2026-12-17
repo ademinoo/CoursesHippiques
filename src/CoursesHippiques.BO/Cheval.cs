@@ -3,7 +3,7 @@
 namespace CoursesHippiques.BO
 {
     // REPERE A10 - Fiche métier transportée entre GUI, BLL et DAL.
-    // IdProprietaire/IdEntraineur sont les clés ; Proprietaire/Entraineur sont les noms affichés.
+    // Chaque relation est portée par un objet. Son Id sert de clé étrangère en base.
     // get permet de lire ; private set réserve l'affectation à cette classe.
     public class Cheval
     {
@@ -39,22 +39,15 @@ namespace CoursesHippiques.BO
         {
             get; private set;
         }
-        public int IdProprietaire
+        public Proprietaire Proprietaire
         {
             get; private set;
         }
-        public int IdEntraineur
+        public Entraineur Entraineur
         {
             get; private set;
         }
-        public string Proprietaire
-        {
-            get; private set;
-        }
-        public string Entraineur
-        {
-            get; private set;
-        }
+
         // REPERE A11 - Âge calculé, non stocké séparément.
         // On retire un an si l'anniversaire n'est pas encore passé cette année.
         public int Age
@@ -74,7 +67,7 @@ namespace CoursesHippiques.BO
         // Un code 0 représente une nouvelle fiche avant son insertion par SQL Server.
         public Cheval(int id, string nom, DateTime dateNaissance, string couleur,
             string specialite, string nomPere, string nomMere, string sexe,
-            int idProprietaire, int idEntraineur, string proprietaire = "", string entraineur = "")
+            Proprietaire proprietaire, Entraineur entraineur)
         {
             Id = id;
             Nom = nom;
@@ -84,10 +77,8 @@ namespace CoursesHippiques.BO
             NomPere = nomPere;
             NomMere = nomMere;
             Sexe = sexe;
-            IdProprietaire = idProprietaire;
-            IdEntraineur = idEntraineur;
-            Proprietaire = proprietaire;
-            Entraineur = entraineur;
+            Proprietaire = proprietaire ?? throw new ArgumentNullException(nameof(proprietaire));
+            Entraineur = entraineur ?? throw new ArgumentNullException(nameof(entraineur));
         }
     }
 }
