@@ -36,6 +36,7 @@
   <ItemGroup>
     <Compile Include="ConnexionBD.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="CourseDAO.cs" />
     <Compile Include="UtilisateurDAO.cs" />
     <Compile Include="ProprietaireDAO.cs" />
     <Compile Include="EntraineurDAO.cs" />

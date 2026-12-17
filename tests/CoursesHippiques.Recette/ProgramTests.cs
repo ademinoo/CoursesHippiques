@@ -424,6 +424,7 @@ internal static class Program
 
             Cas("Enzo : ajout entraîneur sans session refusé", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.AjouterEntraineur(null)));
             Cas("Enzo : modification cheval sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ModifierCheval(null)));
+            Cas("Enzo sprint 3 : liste des courses sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheCourse.ListerCourses()));
             Cas("Lecture sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.ListerChevaux()));
             Cas("Ajout sans session refusé", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur))));
             Cas("Suppression sans session refusée", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.SupprimerEntraineur(libre)));
@@ -445,6 +446,17 @@ internal static class Program
                 Verifier(personnes.Count == avant[0] + 2 && personnes.Any(p => p.Id == proprietaire) && personnes.Any(p => p.Id == proprietaireBis));
             });
             Cas("Listes chevaux et entraîneurs", () => Verifier(GestionFicheCheval.ListerChevaux().Count == avant[3] && GestionFicheEntraineur.ListerEntraineurs().Count == avant[1] + 2));
+            Cas("Enzo sprint 3 : toutes les courses sont listees dans l ordre", () =>
+            {
+                List<Course> courses = GestionFicheCourse.ListerCourses();
+                Verifier(courses.Count == Effectif("course"));
+                for (int i = 1; i < courses.Count; i++)
+                {
+                    Verifier(courses[i - 1].Date <= courses[i].Date);
+                    if (courses[i - 1].Date == courses[i].Date)
+                        Verifier(courses[i - 1].Id < courses[i].Id);
+                }
+            });
             Cas("Ajout valide : apostrophes, accents et identité SQL", () =>
             { chevalId = GestionFicheCheval.AjouterCheval(Cheval(proprietaire, entraineur)); Verifier(chevalId > 0); });
             Cas("Persistance de tous les champs et normalisation Galop/Plat", () =>
@@ -513,6 +525,7 @@ internal static class Program
                 Refus<UnauthorizedAccessException>(() => GestionFicheCheval.SupprimerCheval(chevalId));
                 Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.ModifierEntraineur(new Entraineur(entraineur,Prefixe,"A",DateTime.Today,"M","Paris")));
             });
+            Cas("Enzo sprint 3 : le consultant peut lire les courses", () => Verifier(GestionFicheCourse.ListerCourses().Count == Effectif("course")));
             Cas("Consultant : lecture autorisée", () => Verifier(GestionFicheEntraineur.ListerProprietaires().Count > 0));
             Cas("Consultant : ajout interdit même par BLL", () => Refus<UnauthorizedAccessException>(() => GestionFicheCheval.AjouterCheval(Cheval(proprietaire,entraineur))));
             Cas("Enzo : consultant ne peut ajouter un entraîneur", () => Refus<UnauthorizedAccessException>(() => GestionFicheEntraineur.AjouterEntraineur(null)));

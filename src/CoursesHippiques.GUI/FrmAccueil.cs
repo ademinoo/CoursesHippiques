@@ -35,6 +35,15 @@ namespace CoursesHippiques.GUI
         {
             ChangerVue(false);
         }
+        // Enzo : ouvre la liste des courses depuis le menu.
+        private void Courses_Click(object sender, EventArgs e)
+        {
+            using (FrmCourses fenetre = new FrmCourses())
+            {
+                fenetre.ShowDialog(this);
+            }
+        }
+
         private void Deconnexion_Click(object sender, EventArgs e)
         {
             Close();

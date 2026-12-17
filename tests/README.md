@@ -15,3 +15,9 @@ Résultats et images : `work/recette-adem/`. Cette campagne technique ne remplac
 ## Extension lot Axel - 10 decembre 2026
 
 La recette inclut la modification d'entraineur, les validations et droits, la suppression d'un cheval libre et le refus pour un cheval engage. Total : 55 controles metier et 8 parcours avec --interface. Les donnees temporaires sont nettoyees.
+
+## Sprint 3 - Liste des courses (Enzo)
+
+La campagne SQL controle le refus sans session, le nombre de courses, leur ordre (date puis code) et la lecture par le consultant. Ces nouveaux cas necessitent SQL Server et ne sont pas declares valides avant execution.
+
+Recette Windows : ouvrir Courses depuis l'accueil avec un gestionnaire, un administrateur puis un consultant. Comparer les lignes et les 13 colonnes avec la table SQL, y compris les cinq allocations et les valeurs facultatives NULL (cases vides). Cliquer Actualiser apres un changement en base et verifier le rechargement. Sur une base de test sans course, verifier une grille vide et le compteur a zero. Si SQL devient inaccessible, Actualiser doit vider les anciennes lignes et afficher une erreur. Fermer ramene a l'accueil sans deconnecter la session.

@@ -73,6 +73,8 @@
     <Compile Include="DialogueFranceGalop.Designer.cs">
       <DependentUpon>DialogueFranceGalop.cs</DependentUpon>
     </Compile>
+    <Compile Include="FrmCourses.cs"><SubType>Form</SubType></Compile>
+    <Compile Include="FrmCourses.Designer.cs"><DependentUpon>FrmCourses.cs</DependentUpon></Compile>
     <Compile Include="ThemeFranceGalop.cs" />
   </ItemGroup>
   <ItemGroup>

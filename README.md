@@ -75,3 +75,11 @@ La recette utilise une base locale de developpement chargee, cree des fiches tem
 - Les validations anterieures sont historiques : les anciens noms ServicesApplication, FabriqueConnexion et AuthentificationService ont ete remplaces dans la reprise du code.
 
 Les projets sont au format classique .NET Framework : chaque nouveau fichier doit etre inclus dans son .csproj. Les caches, compilations et resultats locaux sont ignores par Git. Les fonctions Enzo proviennent du commit 9b3149d, fusionne sur main dans 06660f5 ; leurs appels ont ete adaptes pour conserver l'organisation locale ConnexionBD/GestionUtilisateurs.
+
+## Sprint 3 - Liste des courses (Enzo)
+
+Le bouton Courses de l'accueil ouvre une liste en lecture seule. Elle affiche toutes les courses par date puis par code : libelle, hippodrome, limites de chevaux et d'age, sexe, cinq allocations et arrivee definitive. Les champs facultatifs non renseignes restent vides. Actualiser relit la base. Tous les profils connectes, dont le consultant, peuvent consulter la liste.
+
+Parcours du code : `FrmCourses.ChargerCourses` appelle `GestionFicheCourse.ListerCourses`, qui controle la session puis appelle `CourseDAO.Lister`. La DAL lit la table `course` avec un `SqlDataReader` et cree les objets `Course`. Le formulaire remplit la grille avec une boucle `foreach` et `Rows.Add`. Le placement des controles est separe dans `FrmCourses.Designer.cs`.
+
+La compilation est verifiable sur Mac ; le parcours graphique et la lecture SQL sont a valider sous Windows. L'ajout d'une course (Axel) et sa modification (Adem) ne sont pas inclus dans ce lot.

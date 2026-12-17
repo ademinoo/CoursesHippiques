@@ -230,7 +230,8 @@ namespace CoursesHippiques.GUI
             this.navCourses.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.navCourses.UseVisualStyleBackColor = false;
             this.navCourses.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
-            this.navCourses.Enabled = false;
+            this.navCourses.Enabled = true;
+            this.navCourses.Click += new System.EventHandler(this.Courses_Click);
             this.navCourses.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(212, 222, 236);
             // navEngagements
             this.navEngagements.Location = new System.Drawing.Point(12, 228);
